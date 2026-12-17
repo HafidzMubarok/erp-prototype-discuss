@@ -20,7 +20,7 @@ export function useProtoToast() {
   }, [])
 
   const toaster = (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-[60] flex flex-col items-center gap-2 sm:items-end">
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-[calc(var(--bottom-nav-offset,0px)+1rem)] z-[60] flex flex-col items-center gap-2 sm:items-end">
       {toasts.map((toast) => (
         <div
           key={toast.id}
