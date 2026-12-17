@@ -12,15 +12,15 @@ export const RETENSI_WINDOW_DAYS = 14
 export const TRIAL_RETENSI_MIN_DAY_WITHOUT_ANY_SCAN = 2
 export const TRIAL_WINDOW_DAYS = 30
 
-export type HistoryAction = { key: string; label: string; color: string }
+export type HistoryAction = { key: string; label: string }
 
 /** Same keys as the Trial list filter (`?historyAction=`), labels masked per `docs/naming.md`. */
 export const HISTORY_ACTIONS: HistoryAction[] = [
-  { key: "resi-packing", label: "Jelaskan Resi Packing", color: "#8B5CF6" },
-  { key: "alat-scanner", label: "Alat Scanner", color: "#F59E0B" },
-  { key: "integrasi", label: "Jelaskan Integrasi", color: "#14B8A6" },
-  { key: "siap-konversi", label: "Siap Konversi", color: "#22C55E" },
-  { key: "retensi", label: "Retensi", color: "#EF4444" },
+  { key: "resi-packing", label: "Jelaskan Resi Packing" },
+  { key: "alat-scanner", label: "Alat Scanner" },
+  { key: "integrasi", label: "Jelaskan Integrasi" },
+  { key: "siap-konversi", label: "Siap Konversi" },
+  { key: "retensi", label: "Retensi" },
 ]
 
 export type RetensiFields = { historyAction: string; nextAction: string; notes: string }

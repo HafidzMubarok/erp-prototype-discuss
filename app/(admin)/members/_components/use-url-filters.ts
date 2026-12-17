@@ -26,24 +26,23 @@ export function useUrlFilters<T extends Record<string, string | number>>(default
   const [seen, setSeen] = useState(paramString)
   if (seen !== paramString) {
     setSeen(paramString)
-    setValues(parse())
+    // `search` is local only, so a URL change must not wipe it.
+    setValues((prev) => ({ ...parse(), search: prev.search }))
   }
 
   const update = useCallback(
     (patch: Partial<T>) => {
-      setValues((prev) => {
-        const next = { ...prev, ...patch }
-        if (!("page" in patch) && "page" in defaults) (next as Record<string, string | number>).page = 1
-        const query = new URLSearchParams()
-        for (const key of Object.keys(defaults)) {
-          if (key !== "search" && next[key] !== defaults[key]) query.set(key, String(next[key]))
-        }
-        const qs = query.toString()
-        window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname)
-        return next
-      })
+      const next = { ...values, ...patch } as Record<string, string | number>
+      if (!("page" in patch) && "page" in defaults) next.page = 1
+      const query = new URLSearchParams()
+      for (const key of Object.keys(defaults)) {
+        if (key !== "search" && next[key] !== defaults[key]) query.set(key, String(next[key]))
+      }
+      const qs = query.toString()
+      window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname)
+      setValues(next as T)
     },
-    [defaults],
+    [defaults, values],
   )
 
   return { values, update }
