@@ -1,9 +1,15 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
-import { routeMetadata } from "@/lib/nav"
+import { Suspense } from "react"
 
-// Placeholder: task P-5 replaces this file with the real screen.
+import { routeMetadata } from "@/lib/nav"
+import { TrialMonitoring } from "./_components/trial-monitoring"
+
 export const metadata = routeMetadata("/members/trial")
 
 export default function Page() {
-  return <ComingSoon route="/members/trial" />
+  // The filters live in the query string (useSearchParams), which needs a Suspense boundary.
+  return (
+    <Suspense fallback={null}>
+      <TrialMonitoring />
+    </Suspense>
+  )
 }
