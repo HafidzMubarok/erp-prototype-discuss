@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
-import { RiArrowLeftSLine, RiArrowRightSLine, RiCalendarLine, RiInformationLine } from "@remixicon/react"
+import { RiCalendarLine, RiInformationLine } from "@remixicon/react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { MonthCalendar } from "@/components/calendar/month-calendar"
 import { PageContainer, PageHeader } from "@/components/layout/page-header"
-import { MONTHS_ID } from "@/lib/format"
 import { formatDay, MOCK_TODAY, members, memberStatus, SOURCE_LABEL, type Member, type MemberStatus } from "@/lib/mock/members"
 import { cn } from "@/lib/utils"
 import { MEMBER_TABS } from "./member-list"
@@ -20,7 +20,6 @@ const POPULATION_OPTIONS = [
   { key: "subscribed", label: "Berlangganan" },
   { key: "trial", label: "Trial" },
 ]
-const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
 
 const CHIP_TONE: Record<MemberStatus, string> = {
   active: "border-success/25 bg-success/10 text-success",
@@ -29,12 +28,9 @@ const CHIP_TONE: Record<MemberStatus, string> = {
 }
 const STATUS_LABEL: Record<MemberStatus, string> = { active: "Aktif", inactive: "Tidak aktif", expired: "Expired" }
 
-const pad = (n: number) => String(n).padStart(2, "0")
-const dayKey = (year: number, month0: number, day: number) => `${year}-${pad(month0 + 1)}-${pad(day)}`
-
 export function MemberCalendar() {
   const { notify, toaster } = useProtoToast()
-  const [view, setView] = useState({ year: Number(MOCK_TODAY.slice(0, 4)), month0: Number(MOCK_TODAY.slice(5, 7)) - 1 })
+  const [date, setDate] = useState(MOCK_TODAY)
   const [population, setPopulation] = useState("all")
   const [selected, setSelected] = useState<string | null>(null)
   // Expiry days moved by drag and drop (prototype: kept in component state only).
@@ -42,7 +38,7 @@ export function MemberCalendar() {
   const [drop, setDrop] = useState<{ member: Member; day: string } | null>(null)
 
   const expiryOf = (m: Member) => moved[m.id] ?? m.expiredAt
-  const monthPrefix = `${view.year}-${pad(view.month0 + 1)}`
+  const monthPrefix = date.slice(0, 7)
 
   const inMonth = useMemo(() => members.filter((m) => (moved[m.id] ?? m.expiredAt).startsWith(monthPrefix)), [moved, monthPrefix])
   const populationCounts = {
@@ -63,17 +59,6 @@ export function MemberCalendar() {
 
   const statusCounts = { active: 0, inactive: 0, expired: 0 }
   for (const m of shown) statusCounts[memberStatus(expiryOf(m), m.lastScan)]++
-
-  const daysInMonth = new Date(Date.UTC(view.year, view.month0 + 1, 0)).getUTCDate()
-  const leading = (new Date(Date.UTC(view.year, view.month0, 1)).getUTCDay() + 6) % 7
-  const cells: (number | null)[] = [...Array(leading).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)]
-  while (cells.length % 7 !== 0) cells.push(null)
-
-  const shift = (delta: number) => {
-    const d = new Date(Date.UTC(view.year, view.month0 + delta, 1))
-    setView({ year: d.getUTCFullYear(), month0: d.getUTCMonth() })
-    setSelected(null)
-  }
 
   const selectedMembers = selected ? (byDay.get(selected) ?? []) : []
 
@@ -99,75 +84,25 @@ export function MemberCalendar() {
       <div className="flex flex-col-reverse items-start gap-6 lg:flex-row">
         <Card className="w-full min-w-0 flex-1">
           <CardContent className="flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold">
-                {MONTHS_ID[view.month0]} {view.year}
-              </h2>
-              <div className="flex gap-1">
-                <Button variant="outline" size="icon-sm" aria-label="Bulan sebelumnya" onClick={() => shift(-1)}>
-                  <RiArrowLeftSLine />
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => { setView({ year: Number(MOCK_TODAY.slice(0, 4)), month0: Number(MOCK_TODAY.slice(5, 7)) - 1 }); setSelected(null) }}>
-                  Hari ini
-                </Button>
-                <Button variant="outline" size="icon-sm" aria-label="Bulan berikutnya" onClick={() => shift(1)}>
-                  <RiArrowRightSLine />
-                </Button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border bg-border text-center text-xs">
-              {WEEKDAYS.map((d) => (
-                <div key={d} className="bg-muted py-1.5 font-medium text-muted-foreground">
-                  {d}
-                </div>
-              ))}
-              {cells.map((day, index) => {
-                if (day === null) return <div key={`empty-${index}`} className="min-h-14 bg-muted/30 md:min-h-24" />
-                const key = dayKey(view.year, view.month0, day)
-                const list = byDay.get(key) ?? []
-                const isToday = key === MOCK_TODAY
-                const isSelected = key === selected
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setSelected(key)}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
-                      const id = e.dataTransfer.getData("text/plain")
-                      const member = members.find((m) => m.id === id)
-                      if (member && expiryOf(member) !== key) setDrop({ member, day: key })
-                    }}
-                    aria-label={`${day} ${MONTHS_ID[view.month0]}, ${list.length} member expired`}
-                    aria-pressed={isSelected}
-                    className={cn(
-                      "flex min-h-14 flex-col items-stretch gap-1 bg-card p-1 text-left transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 md:min-h-24 md:p-1.5",
-                      isSelected && "ring-2 ring-primary ring-inset",
-                    )}
-                  >
-                    <span className={cn("flex size-5 items-center justify-center self-start rounded-full text-xs", isToday && "bg-primary font-semibold text-primary-foreground")}>{day}</span>
-                    {list.length > 0 && (
-                      <span className="self-center rounded-full bg-primary px-1.5 text-[0.7rem] font-semibold text-primary-foreground tabular-nums md:hidden">{list.length}</span>
-                    )}
-                    <span className="hidden flex-col gap-0.5 md:flex">
-                      {list.slice(0, 3).map((m) => (
-                        <span
-                          key={m.id}
-                          draggable
-                          onDragStart={(e) => e.dataTransfer.setData("text/plain", m.id)}
-                          title={`${m.name} · ${STATUS_LABEL[memberStatus(expiryOf(m), m.lastScan)]}`}
-                          className={cn("cursor-grab truncate rounded border px-1 py-0.5 text-[0.7rem] leading-tight", CHIP_TONE[memberStatus(expiryOf(m), m.lastScan)])}
-                        >
-                          {m.name}
-                        </span>
-                      ))}
-                      {list.length > 3 && <span className="px-1 text-[0.7rem] text-muted-foreground">+{list.length - 3} lagi</span>}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
+            <MonthCalendar
+              date={date}
+              onDateChange={(next) => {
+                setDate(next)
+                setSelected(null)
+              }}
+              eventsByDay={byDay}
+              selectedDay={selected}
+              onDayClick={setSelected}
+              countLabel={(n) => `${n} member expired`}
+              eventTitle={(m) => `${m.name} · ${STATUS_LABEL[memberStatus(expiryOf(m), m.lastScan)]}`}
+              renderEvent={(m) => (
+                <span className={cn("block truncate rounded border px-1 py-0.5 text-[0.7rem] leading-tight", CHIP_TONE[memberStatus(expiryOf(m), m.lastScan)])}>{m.name}</span>
+              )}
+              onMoveEvent={(id, day) => {
+                const member = members.find((m) => m.id === id)
+                if (member && expiryOf(member) !== day) setDrop({ member, day })
+              }}
+            />
 
             {shown.length === 0 && <p className="text-center text-sm text-muted-foreground">Tidak ada member yang expired pada bulan ini.</p>}
 

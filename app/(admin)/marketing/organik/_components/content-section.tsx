@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import { RiAddLine, RiCalendarLine, RiDeleteBinLine, RiEditLine, RiExternalLinkLine, RiListUnordered, RiSearchLine } from "@remixicon/react"
 
+import { CalendarChip, CALENDAR_TODAY, MonthCalendar } from "@/components/calendar/month-calendar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -12,7 +13,6 @@ import { formatDate, formatDateTime } from "@/lib/format"
 import { CONTENT_STATUSES, type ContentItem, type ContentStatus, type SocialAccount } from "@/lib/mock/marketing"
 import { cn } from "@/lib/utils"
 import { ConfirmDialog } from "../../_components/kit/confirm-dialog"
-import { INITIAL_MONTH, MonthCalendar, TODAY_DAY, type MonthState } from "../../_components/kit/month-calendar"
 import { OptionSelect } from "../../_components/kit/option-select"
 import { PageSizeSelect, Pager } from "../../_components/kit/pager"
 import { useProtoToast } from "../../_components/kit/proto-toast"
@@ -356,8 +356,7 @@ function ContentCalendar({
   onCreate: (day: string) => void
   onMove: (id: string, day: string) => void
 }) {
-  const [month, setMonth] = useState<MonthState>(INITIAL_MONTH)
-  const [selectedDay, setSelectedDay] = useState<string | null>(TODAY_DAY)
+  const [selectedDay, setSelectedDay] = useState<string | null>(CALENDAR_TODAY)
 
   const byDay = useMemo(() => {
     const map = new Map<string, ContentItem[]>()
@@ -374,17 +373,32 @@ function ContentCalendar({
     <div className="flex flex-col items-start gap-6 lg:flex-row">
       <div className="w-full min-w-0 flex-1">
         <MonthCalendar
-          month={month}
-          onMonthChange={(m) => {
-            setMonth(m)
-            setSelectedDay(null)
-          }}
-          itemsByDay={byDay}
+          viewSwitch
+          initialView="week"
+          onDateChange={() => setSelectedDay(null)}
+          eventsByDay={byDay}
           selectedDay={selectedDay}
-          onSelectDay={setSelectedDay}
-          chipLabel={(c) => (showPlatform ? `${platformShort(platformOf(c, accounts))} · ${c.title}` : c.title)}
-          chipClassName={(c) => (c.status === "published" ? "border-l-primary" : c.status === "idea" || c.status === "draft" ? "border-dashed" : "")}
-          onMoveItem={onMove}
+          onDayClick={setSelectedDay}
+          countLabel={(n) => `${n} konten`}
+          eventTitle={(c) => c.title}
+          renderEvent={(c, { view }) => {
+            const tone = c.status === "published" ? "border-l-primary" : c.status === "idea" || c.status === "draft" ? "border-dashed" : undefined
+            const platform = platformOf(c, accounts)
+            // The month grid has room for one line: short platform code and title. The week row shows
+            // the platform's name, the format and the full title.
+            if (view === "month") return <CalendarChip className={tone}>{showPlatform ? `${platformShort(platform)} · ${c.title}` : c.title}</CalendarChip>
+            return (
+              <CalendarChip wrap className={cn("flex flex-col gap-0.5 py-1", tone)}>
+                <span className="text-[10px] text-muted-foreground">
+                  {showPlatform && <span className="font-medium text-foreground">{platformLabel(platform)} · </span>}
+                  {formatLabel(c.format)}
+                  {c.scheduledAt && ` · ${formatDateTime(c.scheduledAt).split(", ").pop()}`}
+                </span>
+                <span className="font-medium">{c.title}</span>
+              </CalendarChip>
+            )
+          }}
+          onMoveEvent={onMove}
         />
         {unscheduled > 0 && <p className="mt-2 text-xs text-muted-foreground">{unscheduled} konten belum dijadwalkan, lihat di daftar.</p>}
       </div>

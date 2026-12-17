@@ -69,6 +69,7 @@ Shared building blocks:
 | `PageContainer`, `PageHeader` (`components/layout/page-header.tsx`) | Page padding and the title row of every screen |
 | `StatCard`, `StatGrid` (`components/layout/stat-card.tsx`) | Summary cards (counts or Rupiah) |
 | `StatusBadge` (`components/layout/status-badge.tsx`) | The only place for green / yellow / red |
+| `MonthCalendar`, `CalendarChip` (`components/calendar/month-calendar.tsx`) | The only calendar: events per day with a custom label (`renderEvent` gets the view), shadcn toolbar (prev / Hari ini / next), optional "Bulan / Minggu" switch (`viewSwitch`, `initialView`), day and event click, mouse drag to another day. Weeks start Monday, today is `MOCK_NOW`. Month cells show a count below `sm`; the week row stacks into a day list below `sm`. Used by Billing › Kalender, Member › Kalender, Trial › Kalender (month only) and Organik (opens in Minggu) |
 | `components/ui/*` | shadcn components; add more with `bunx shadcn@latest add <name>` |
 
 Dynamic routes (`/tickets/[id]`, `/laporan-masalah/[id]`): `cacheComponents` is on. Add `generateStaticParams` with the
