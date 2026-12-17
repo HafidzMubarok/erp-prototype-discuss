@@ -6,9 +6,30 @@ placeholder (`components/layout/coming-soon.tsx`), so nothing 404s.
 The route table and the sidebar menu live in **one place: `lib/nav.ts`** (`routes`, `navSections`). The breadcrumb,
 page titles and placeholders read from it.
 
+## Menu groups (candidate ERP modules)
+
+The sidebar follows the source's current grouping. The owner sees these groups as candidate modules for a future ERP,
+so screen tasks are split along them.
+
+| Section | Group (module) | Screens | Task |
+| --- | --- | --- | --- |
+| 1 | Dashboard | Dashboard | P-1 |
+| 2 | Marketing | Organik, Affiliate, Partner | P-5 |
+| 2 | Sales | Sales, Trial (+ Arsip, Kalender, Tambah Member Trial) | P-5 |
+| 2 | CRM | Member Baru, Member (+ Tambah, Edit, Detail, Kalender), Retensi (+ Member Aktif, Trial tabs) | P-2 |
+| 2 | Keuangan | Billing (+ Daftar Invoice, Kalender, Monitoring Scan), Konversi Trial (+ Daftar, Estimasi, Tertunda, Arsip), Forecast, Strategi | P-3 |
+| 3 | Operasional (flat) | Checklist Rutin, Tiket (+ Detail), Artikel (+ Tulis, Edit), Integrasi Toko | P-4 |
+| 3 | Pengaturan | Kurir (+ Tambah, Edit), Paket, Akses API | P-4 |
+| — | Outside the menu | Masuk (login), Onboarding, Laporan Masalah (+ Detail) | P-4 |
+
+Section 2 has no dividers between its groups: Marketing → Sales → CRM → Keuangan is one workflow (prospect to paying
+member to money). Only second-level entries appear in the sidebar; third-level pages (tabs, create/edit/detail) are
+routes only, and the breadcrumb shows them as Group › Entry › Page (e.g. Sales › Trial › Arsip). The highlighted entry
+is the longest menu URL that prefixes the current path, so Member does not light up on Trial or Retensi pages.
+
 ## How a screen task works
 
-A screen task (P-2..P-4) **only replaces the placeholder `page.tsx` files of the routes it owns** and adds files next to
+A screen task (P-2..P-5) **only replaces the placeholder `page.tsx` files of the routes it owns** and adds files next to
 them (`_components/`) and its own mock module(s) in `lib/mock/`. It does not need to edit shared files (`lib/nav.ts`,
 `components/layout/**`, `app/globals.css`, `app/(admin)/layout.tsx`). If a task believes a shared file must change, it
 reports that to the lead instead of editing it.
@@ -61,9 +82,10 @@ mock IDs) so the links land on the right content without anyone editing the shar
 
 | From | Link | Owner must provide |
 | --- | --- | --- |
-| Dashboard, Trial cards | `/members/trial?historyAction=resi-packing\|alat-scanner\|integrasi\|siap-konversi\|retensi\|kosong` | P-2: Trial list filter by last history action (`kosong` = no history yet) |
+| Dashboard, Trial cards | `/members/trial?historyAction=resi-packing\|alat-scanner\|integrasi\|siap-konversi\|retensi\|kosong` | P-5: Trial list filter by last history action (`kosong` = no history yet) |
 | Dashboard, Member Baru cards | `/members/new?training=untrained\|trained`, `?status=active\|inactive`, `?integration=integrated\|manual` | P-2: Member Baru filters |
-| Dashboard, Total cards | `/sales`, `/members/trial`, `/members/new`, `/members` | P-2, P-4 |
+| Dashboard, Total cards | `/sales`, `/members/trial`, `/members/new`, `/members` | P-5, P-2 |
+| Dashboard, Integrasi Toko cards | `/members/shop-integrations?status=expired\|expiring\|sync-stalled` | P-4: Integrasi Toko status tabs |
 | Dashboard, Keuangan cards | `/keuangan/billing/invoice-list`, `/keuangan/konversi-trial/list`, `/keuangan/konversi-trial/pending` | P-3 |
 | Notification bell (`lib/mock/notifications.ts`) | `/tickets/TKT-1042`, `TKT-1038`, `TKT-1031`, `TKT-1027` | P-4: tickets with these numbers in its mock data |
 | Notification bell | `/laporan-masalah/LM-0217` | P-4: a report with this ID (about delayed Marketplace B order sync) |
@@ -93,39 +115,48 @@ mock IDs) so the links land on the right content without anyone editing the shar
 | --- | --- | --- | --- |
 | `/` | redirects to `/dashboard` | P-1 | |
 | `/dashboard` | Dashboard | P-1 | yes |
-| `/members` | Member | P-2 | yes |
-| `/members/detail` | Detail Member | P-2 | |
-| `/members/create` | Tambah Member | P-2 | |
-| `/members/edit` | Edit Member | P-2 | |
+| `/marketing/organik` | Organik | P-5 | yes |
+| `/marketing/affiliate` | Affiliate | P-5 | yes |
+| `/marketing/partner` | Partner | P-5 | yes |
+| `/sales` | Sales | P-5 | yes |
+| `/members/trial` | Trial | P-5 | yes |
+| `/members/trial/arsip` | Arsip | P-5 |  |
+| `/members/trial/kalender` | Kalender | P-5 |  |
+| `/members/trial/create` | Tambah Member Trial | P-5 |  |
 | `/members/new` | Member Baru | P-2 | yes |
-| `/members/trial` | Trial | P-2 | yes |
+| `/members` | Member | P-2 | yes |
+| `/members/detail` | Detail Member | P-2 |  |
+| `/members/create` | Tambah Member | P-2 |  |
+| `/members/edit` | Edit Member | P-2 |  |
+| `/members/kalender` | Kalender | P-2 |  |
 | `/members/retensi` | Retensi | P-2 | yes |
-| `/members/retensi/active` | Member Aktif (tab of Retensi) | P-2 | |
-| `/members/retensi/trial` | Trial (tab of Retensi) | P-2 | |
-| `/keuangan` | Keuangan | P-3 | group |
+| `/members/retensi/active` | Member Aktif | P-2 |  |
+| `/members/retensi/trial` | Trial | P-2 |  |
+| `/keuangan` | Keuangan (no menu entry; group page) | P-3 |  |
 | `/keuangan/billing` | Billing | P-3 | yes |
-| `/keuangan/billing/invoice-list` | Daftar Invoice | P-3 | |
-| `/keuangan/billing/calendar` | Kalender | P-3 | |
-| `/keuangan/billing/scan-monitoring` | Monitoring Scan | P-3 | |
+| `/keuangan/billing/invoice-list` | Daftar Invoice | P-3 |  |
+| `/keuangan/billing/calendar` | Kalender | P-3 |  |
+| `/keuangan/billing/scan-monitoring` | Monitoring Scan | P-3 |  |
 | `/keuangan/konversi-trial` | Konversi Trial | P-3 | yes |
-| `/keuangan/konversi-trial/list` | Daftar Konversi | P-3 | |
-| `/keuangan/konversi-trial/estimate` | Estimasi Konversi | P-3 | |
-| `/keuangan/konversi-trial/pending` | Tertunda | P-3 | |
-| `/keuangan/konversi-trial/archive` | Arsip | P-3 | |
-| `/sales` | Sales | P-4 | yes |
-| `/onboarding` | Onboarding | P-4 | yes |
+| `/keuangan/konversi-trial/list` | Daftar Konversi | P-3 |  |
+| `/keuangan/konversi-trial/estimate` | Estimasi Konversi | P-3 |  |
+| `/keuangan/konversi-trial/pending` | Tertunda | P-3 |  |
+| `/keuangan/konversi-trial/archive` | Arsip | P-3 |  |
+| `/keuangan/forecast` | Forecast | P-3 | yes |
+| `/keuangan/strategi` | Strategi | P-3 | yes |
 | `/checklist-rutin` | Checklist Rutin | P-4 | yes |
 | `/tickets` | Tiket | P-4 | yes |
-| `/tickets/[id]` | Detail Tiket | P-4 | |
-| `/laporan-masalah` | Laporan Masalah | P-4 | yes |
-| `/laporan-masalah/[id]` | Detail Laporan | P-4 | |
+| `/tickets/[id]` | Detail Tiket | P-4 |  |
 | `/articles` | Artikel | P-4 | yes |
-| `/articles/create` | Tulis Artikel | P-4 | |
-| `/articles/edit` | Edit Artikel | P-4 | |
-| `/settings` | Pengaturan (menu group, no page) | P-4 | group |
+| `/articles/create` | Tulis Artikel | P-4 |  |
+| `/articles/edit` | Edit Artikel | P-4 |  |
+| `/members/shop-integrations` | Integrasi Toko | P-4 | yes |
 | `/couriers` | Kurir | P-4 | yes |
-| `/couriers/create` | Tambah Kurir | P-4 | |
-| `/couriers/edit` | Edit Kurir | P-4 | |
+| `/couriers/create` | Tambah Kurir | P-4 |  |
+| `/couriers/edit` | Edit Kurir | P-4 |  |
 | `/plans` | Paket | P-4 | yes |
 | `/settings/akses-api` | Akses API | P-4 | yes |
-| `/login` | Masuk (outside the shell) | P-4 | |
+| `/login` | Masuk (outside the shell) | P-4 |  |
+| `/onboarding` | Onboarding (hidden, as in the source) | P-4 |  |
+| `/laporan-masalah` | Laporan Masalah (hidden, as in the source) | P-4 |  |
+| `/laporan-masalah/[id]` | Detail Laporan (hidden, as in the source) | P-4 |  |

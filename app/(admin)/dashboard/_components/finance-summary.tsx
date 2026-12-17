@@ -6,9 +6,9 @@ import { RiEditLine, RiFileList3Line, RiReceiptLine, RiWallet3Line } from "@remi
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { StatCard, StatGrid } from "@/components/layout/stat-card"
-import { formatRupiahOrDash, MONTHS_ID } from "@/lib/format"
+import { formatRupiah, formatRupiahOrDash, MONTHS_ID } from "@/lib/format"
 import { MOCK_MONTH, MOCK_YEAR } from "@/lib/mock/clock"
-import { getFinanceSummary, withManualFigures } from "@/lib/mock/dashboard"
+import { getFinanceSummary, withManualFigures, type ManualFigures } from "@/lib/mock/dashboard"
 import { cn } from "@/lib/utils"
 import { DashboardSection } from "./dashboard-section"
 
@@ -75,18 +75,27 @@ function EditableAmount({ amount, onSave }: { amount: number | null; onSave: (va
   )
 }
 
+/** Sub-label of "Estimasi Pemasukan": distance to the monthly target, or the formula while unset. */
+function estimatedIncomeSubLabel(gap: number | null): string {
+  if (gap === null) return "Rencana penagihan + target konversi"
+  if (gap > 0) return `Kurang ${formatRupiah(gap)} dari target bulanan`
+  if (gap < 0) return `Lebih ${formatRupiah(-gap)} dari target bulanan`
+  return "Sama dengan target bulanan"
+}
+
 export function FinanceSummarySection() {
   const [month, setMonth] = useState(MOCK_MONTH)
   const [year, setYear] = useState(MOCK_YEAR)
   // Hand-entered figures per "year-month", so switching months keeps what was typed.
-  const [manual, setManual] = useState<Record<string, { estimatedExpense?: number | null; konversiTarget?: number | null }>>({})
+  const [manual, setManual] = useState<Record<string, ManualFigures>>({})
 
   const key = `${year}-${month}`
   const summary = withManualFigures(getFinanceSummary(month, year), manual[key] ?? {})
-  const setFigure = (field: "estimatedExpense" | "konversiTarget") => (value: number | null) =>
+  const setFigure = (field: keyof ManualFigures) => (value: number | null) =>
     setManual((prev) => ({ ...prev, [key]: { ...prev[key], [field]: value } }))
 
   const profit = summary.profitLoss
+  const kurang = summary.kurang
   const billingHref = "/keuangan/billing/invoice-list"
   const konversiHref = "/keuangan/konversi-trial/list"
 
@@ -124,7 +133,18 @@ export function FinanceSummarySection() {
       }
     >
       <StatGrid size="money">
-        <StatCard size="money" label="Target Bulanan" value={formatRupiahOrDash(summary.monthlyTarget)} subLabel="Rencana penagihan + target konversi" />
+        <StatCard
+          size="money"
+          label="Target Bulanan"
+          value={<EditableAmount amount={summary.monthlyTarget} onSave={setFigure("monthlyTarget")} />}
+          subLabel="Diisi manual per bulan"
+        />
+        <StatCard
+          size="money"
+          label="Estimasi Pemasukan"
+          value={formatRupiahOrDash(summary.estimatedIncome)}
+          subLabel={estimatedIncomeSubLabel(summary.estimatedIncomeGap)}
+        />
         <StatCard
           size="money"
           tone="highlight"
@@ -132,7 +152,13 @@ export function FinanceSummarySection() {
           value={formatRupiahOrDash(summary.totalRealisasi)}
           subLabel="Billing lunas + konversi dibayar"
         />
-        <StatCard size="money" label="Kurang" status={summary.kurang > 0 ? "danger" : "success"} value={formatRupiahOrDash(summary.kurang)} subLabel="Target − total realisasi" />
+        <StatCard
+          size="money"
+          label={kurang !== null && kurang < 0 ? "Lebih" : "Kurang"}
+          status={kurang === null ? undefined : kurang > 0 ? "danger" : "success"}
+          value={formatRupiahOrDash(kurang === null ? null : Math.abs(kurang))}
+          subLabel={kurang === null ? "Isi target bulanan dulu" : "Target − total realisasi"}
+        />
         <StatCard
           size="money"
           label="Est. Pengeluaran"

@@ -40,11 +40,14 @@ Docs, code, comments and commits are in English; **UI labels are Indonesian**.
 | Courier / Plans / Settings (menu) | Kurir / Paket / Pengaturan | `/couriers`, `/plans`, `/settings` |
 | New Member (menu) | Member Baru | `/members/new` |
 | Scan Monitoring | Monitoring Scan | `/keuangan/billing/scan-monitoring` |
+| Integrasi Shop | Integrasi Toko | `/members/shop-integrations` |
+| Shop integration statuses (expired, expiring, sync stalled) | Expired / Akan expired / Sinkron macet | `expired`, `expiring`, `sync-stalled` |
+| Connector authorization page (outside the admin) | not cloned | — |
 
 ## Generic terms that stay
 
 Member, Trial, Billing, Invoice, Paket Basic / Standar / Pro / Premium / Enterprise, Kurir, Artikel, Tiket, Onboarding,
-Sales, Lead, Checklist Rutin, scan, resi, Lunas, Overdue, Expired, Aktif / Tidak aktif, Training, Integrasi.
+Sales, Lead, Marketing, Organik, Affiliate, Partner, CRM, Forecast, Strategi, Checklist Rutin, scan, resi, Lunas, Overdue, Expired, Aktif / Tidak aktif, Training, Integrasi.
 
 ## Theme vocabulary
 

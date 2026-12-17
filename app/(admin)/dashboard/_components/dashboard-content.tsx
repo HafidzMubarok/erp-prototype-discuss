@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { RiGroupLine, RiLineChartLine, RiRefreshLine, RiRocketLine, RiUserAddLine } from "@remixicon/react"
+import { RiGroupLine, RiLineChartLine, RiLinkUnlinkM, RiRefreshLine, RiRocketLine, RiUserAddLine } from "@remixicon/react"
 
 import { Button } from "@/components/ui/button"
 import { PageContainer, PageHeader } from "@/components/layout/page-header"
@@ -12,6 +12,7 @@ import {
   membersByPeriod,
   newMemberSummary,
   salesByPeriod,
+  shopIntegrationSummary,
   TRIAL_WINDOW_DAYS,
   trialSummary,
   type PeriodKey,
@@ -160,6 +161,32 @@ export function DashboardContent() {
             status="warning"
           />
           <StatCard label="Expired" value={formatNumber(members.expired)} subLabel="Perlu perpanjangan" status="danger" />
+        </StatGrid>
+      </DashboardSection>
+
+      <DashboardSection icon={<RiLinkUnlinkM />} title="Integrasi Toko">
+        <StatGrid>
+          <StatCard
+            label="Expired"
+            status="danger"
+            value={formatNumber(shopIntegrationSummary.expired)}
+            subLabel="Token integrasi sudah lewat"
+            href="/members/shop-integrations?status=expired"
+          />
+          <StatCard
+            label="Akan expired"
+            status="warning"
+            value={formatNumber(shopIntegrationSummary.expiring)}
+            subLabel={`Dalam ${shopIntegrationSummary.expiringDays} hari`}
+            href="/members/shop-integrations?status=expiring"
+          />
+          <StatCard
+            label="Sinkron macet"
+            status="neutral"
+            value={formatNumber(shopIntegrationSummary.syncStalled)}
+            subLabel={`Tidak sinkron > ${shopIntegrationSummary.syncStalledDays} hari`}
+            href="/members/shop-integrations?status=sync-stalled"
+          />
         </StatGrid>
       </DashboardSection>
 
