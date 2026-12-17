@@ -1,0 +1,198 @@
+/**
+ * Single source of truth for the admin shell: every route of the prototype (with its title and
+ * the task that owns its screen) and the sidebar menu built from those routes.
+ *
+ * Screen tasks (P-2..P-4) only replace the placeholder `page.tsx` of the routes they own; they do
+ * not need to edit this file. `docs/screens.md` lists the same table for humans.
+ */
+import {
+  RiAlarmWarningLine,
+  RiBox3Line,
+  RiDashboardLine,
+  RiErrorWarningLine,
+  RiFileList3Line,
+  RiFlagLine,
+  RiGroupLine,
+  RiKey2Line,
+  RiLifebuoyLine,
+  RiLineChartLine,
+  RiListCheck2,
+  RiNewspaperLine,
+  RiReceiptLine,
+  RiSettings3Line,
+  RiTimeLine,
+  RiTruckLine,
+  RiUserAddLine,
+  RiWallet3Line,
+  type RemixiconComponentType,
+} from "@remixicon/react"
+
+/** Task that builds the screen behind a route. */
+export type ScreenOwner = "P-1" | "P-2" | "P-3" | "P-4"
+
+export type AppRoute = {
+  /** URL pattern; dynamic segments use the Next.js form, e.g. `/tickets/[id]`. */
+  path: string
+  /** Indonesian label, used by the breadcrumb, page title and placeholder. */
+  title: string
+  owner: ScreenOwner
+  /** False for menu groups that have no page of their own (breadcrumb shows them as text). */
+  hasPage?: boolean
+  /** True for routes outside the admin shell (no sidebar), e.g. the login page. */
+  standalone?: boolean
+}
+
+export const routes = [
+  // P-1: shell and dashboard
+  { path: "/dashboard", title: "Dashboard", owner: "P-1" },
+
+  // P-2: member
+  { path: "/members", title: "Member", owner: "P-2" },
+  { path: "/members/detail", title: "Detail Member", owner: "P-2" },
+  { path: "/members/create", title: "Tambah Member", owner: "P-2" },
+  { path: "/members/edit", title: "Edit Member", owner: "P-2" },
+  { path: "/members/new", title: "Member Baru", owner: "P-2" },
+  { path: "/members/trial", title: "Trial", owner: "P-2" },
+  { path: "/members/retensi", title: "Retensi", owner: "P-2" },
+  { path: "/members/retensi/active", title: "Member Aktif", owner: "P-2" },
+  { path: "/members/retensi/trial", title: "Trial", owner: "P-2" },
+
+  // P-3: keuangan
+  { path: "/keuangan", title: "Keuangan", owner: "P-3" },
+  { path: "/keuangan/billing", title: "Billing", owner: "P-3" },
+  { path: "/keuangan/billing/invoice-list", title: "Daftar Invoice", owner: "P-3" },
+  { path: "/keuangan/billing/calendar", title: "Kalender", owner: "P-3" },
+  { path: "/keuangan/billing/scan-monitoring", title: "Monitoring Scan", owner: "P-3" },
+  { path: "/keuangan/konversi-trial", title: "Konversi Trial", owner: "P-3" },
+  { path: "/keuangan/konversi-trial/list", title: "Daftar Konversi", owner: "P-3" },
+  { path: "/keuangan/konversi-trial/estimate", title: "Estimasi Konversi", owner: "P-3" },
+  { path: "/keuangan/konversi-trial/pending", title: "Tertunda", owner: "P-3" },
+  { path: "/keuangan/konversi-trial/archive", title: "Arsip", owner: "P-3" },
+
+  // P-4: everything else
+  { path: "/sales", title: "Sales", owner: "P-4" },
+  { path: "/onboarding", title: "Onboarding", owner: "P-4" },
+  { path: "/checklist-rutin", title: "Checklist Rutin", owner: "P-4" },
+  { path: "/tickets", title: "Tiket", owner: "P-4" },
+  { path: "/tickets/[id]", title: "Detail Tiket", owner: "P-4" },
+  { path: "/laporan-masalah", title: "Laporan Masalah", owner: "P-4" },
+  { path: "/laporan-masalah/[id]", title: "Detail Laporan", owner: "P-4" },
+  { path: "/articles", title: "Artikel", owner: "P-4" },
+  { path: "/articles/create", title: "Tulis Artikel", owner: "P-4" },
+  { path: "/articles/edit", title: "Edit Artikel", owner: "P-4" },
+  { path: "/settings", title: "Pengaturan", owner: "P-4", hasPage: false },
+  { path: "/couriers", title: "Kurir", owner: "P-4" },
+  { path: "/couriers/create", title: "Tambah Kurir", owner: "P-4" },
+  { path: "/couriers/edit", title: "Edit Kurir", owner: "P-4" },
+  { path: "/plans", title: "Paket", owner: "P-4" },
+  { path: "/settings/akses-api", title: "Akses API", owner: "P-4" },
+  { path: "/login", title: "Masuk", owner: "P-4", standalone: true },
+] as const satisfies readonly AppRoute[]
+
+export type RoutePath = (typeof routes)[number]["path"]
+
+export type NavItem = {
+  title: string
+  /** Absent for groups that only open their children (Keuangan, Pengaturan). */
+  href?: RoutePath
+  icon?: RemixiconComponentType
+  /** Second-level entries shown under a collapsible group. */
+  children?: NavItem[]
+}
+
+/** Sidebar sections, separated by a divider. Order follows the member journey; do not sort. */
+export const navSections: NavItem[][] = [
+  [{ title: "Dashboard", href: "/dashboard", icon: RiDashboardLine }],
+  [
+    { title: "Sales", href: "/sales", icon: RiLineChartLine },
+    { title: "Trial", href: "/members/trial", icon: RiTimeLine },
+    { title: "Member Baru", href: "/members/new", icon: RiUserAddLine },
+    { title: "Onboarding", href: "/onboarding", icon: RiFlagLine },
+    { title: "Member", href: "/members", icon: RiGroupLine },
+    { title: "Retensi", href: "/members/retensi", icon: RiAlarmWarningLine },
+    {
+      title: "Keuangan",
+      icon: RiWallet3Line,
+      children: [
+        { title: "Billing", href: "/keuangan/billing", icon: RiReceiptLine },
+        { title: "Konversi Trial", href: "/keuangan/konversi-trial", icon: RiFileList3Line },
+      ],
+    },
+  ],
+  [
+    { title: "Checklist Rutin", href: "/checklist-rutin", icon: RiListCheck2 },
+    { title: "Tiket", href: "/tickets", icon: RiLifebuoyLine },
+    { title: "Laporan Masalah", href: "/laporan-masalah", icon: RiErrorWarningLine },
+    { title: "Artikel", href: "/articles", icon: RiNewspaperLine },
+    {
+      title: "Pengaturan",
+      icon: RiSettings3Line,
+      children: [
+        { title: "Kurir", href: "/couriers", icon: RiTruckLine },
+        { title: "Paket", href: "/plans", icon: RiBox3Line },
+        { title: "Akses API", href: "/settings/akses-api", icon: RiKey2Line },
+      ],
+    },
+  ],
+]
+
+const segmentsOf = (path: string) => path.split("/").filter(Boolean)
+
+/** True when `pathname` matches a route pattern exactly (dynamic segments match anything). */
+export function matchesRoute(pattern: string, pathname: string): boolean {
+  const a = segmentsOf(pattern)
+  const b = segmentsOf(pathname)
+  return a.length === b.length && a.every((seg, i) => (seg.startsWith("[") ? true : seg === b[i]))
+}
+
+/** The route registered for an exact pathname, if any. */
+export function findRoute(pathname: string): AppRoute | undefined {
+  // Static routes win over dynamic ones (e.g. a future /tickets/new over /tickets/[id]).
+  const matches = (routes as readonly AppRoute[]).filter((r) => matchesRoute(r.path, pathname))
+  return matches.find((r) => !r.path.includes("[")) ?? matches[0]
+}
+
+/** The route for a pattern, e.g. `getRoute("/tickets/[id]")`. Throws on a typo at build time. */
+export function getRoute(path: RoutePath): AppRoute {
+  const route = (routes as readonly AppRoute[]).find((r) => r.path === path)
+  if (!route) throw new Error(`Unknown route: ${path}`)
+  return route
+}
+
+/** `metadata` for a route's page, e.g. `export const metadata = routeMetadata("/members")`. */
+export function routeMetadata(path: RoutePath): { title: string } {
+  return { title: getRoute(path).title }
+}
+
+export type Crumb = { title: string; href?: string }
+
+/**
+ * Breadcrumb trail for a pathname: one crumb per registered prefix, e.g.
+ * `/keuangan/billing/calendar` → Keuangan › Billing › Kalender.
+ */
+export function breadcrumbFor(pathname: string): Crumb[] {
+  const segments = segmentsOf(pathname)
+  const crumbs: Crumb[] = []
+  for (let i = 1; i <= segments.length; i++) {
+    const prefix = "/" + segments.slice(0, i).join("/")
+    const route = findRoute(prefix)
+    if (route) crumbs.push({ title: route.title, href: route.hasPage === false ? undefined : prefix })
+  }
+  return crumbs
+}
+
+/** Hrefs of every menu entry, top level and children. */
+export const navHrefs: string[] = navSections
+  .flat()
+  .flatMap((item) => [item.href, ...(item.children ?? []).map((c) => c.href)])
+  .filter((href): href is RoutePath => Boolean(href))
+
+const isPrefix = (href: string, pathname: string) => pathname === href || pathname.startsWith(href + "/")
+
+/**
+ * The menu entry to highlight for a pathname: the longest menu href that is a prefix of it, so
+ * `/members/detail` lights up Member while `/members/trial` lights up Trial.
+ */
+export function activeNavHref(pathname: string): string | undefined {
+  return navHrefs.filter((href) => isPrefix(href, pathname)).sort((a, b) => b.length - a.length)[0]
+}
