@@ -1,9 +1,9 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
-import { routeMetadata } from "@/lib/nav"
+import type { Metadata } from "next"
 
-// Placeholder: task P-4 replaces this file with the real screen.
-export const metadata = routeMetadata("/login")
+import { LoginCard } from "./_components/login-card"
 
-export default function Page() {
-  return <ComingSoon route="/login" />
+export const metadata: Metadata = { title: "Masuk" }
+
+export default function LoginPage() {
+  return <LoginCard />
 }

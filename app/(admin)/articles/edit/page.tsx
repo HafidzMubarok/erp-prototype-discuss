@@ -1,9 +1,13 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
+import { Suspense } from "react"
 import { routeMetadata } from "@/lib/nav"
+import { ArticleEdit } from "../_components/article-edit"
 
-// Placeholder: task P-4 replaces this file with the real screen.
 export const metadata = routeMetadata("/articles/edit")
 
 export default function Page() {
-  return <ComingSoon route="/articles/edit" />
+  return (
+    <Suspense>
+      <ArticleEdit />
+    </Suspense>
+  )
 }
