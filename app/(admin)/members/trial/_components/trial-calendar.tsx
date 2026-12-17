@@ -73,6 +73,7 @@ function CalendarContent() {
               selectedDay={selectedDay}
               onDayClick={setSelectedDay}
               countLabel={(n) => `${n} trial berakhir`}
+              dayCount="always"
               eventTitle={(e) => e.m.name}
               renderEvent={(e) => (
                 <CalendarChip className={e.status === "expired" ? "opacity-60" : e.status === "inactive" ? "border-dashed" : undefined}>{e.m.name}</CalendarChip>

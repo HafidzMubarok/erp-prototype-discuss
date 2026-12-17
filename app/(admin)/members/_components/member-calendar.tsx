@@ -94,6 +94,8 @@ export function MemberCalendar() {
               selectedDay={selected}
               onDayClick={setSelected}
               countLabel={(n) => `${n} member expired`}
+              outsideDays="blank"
+              titleAs="h2"
               eventTitle={(m) => `${m.name} · ${STATUS_LABEL[memberStatus(expiryOf(m), m.lastScan)]}`}
               renderEvent={(m) => (
                 <span className={cn("block truncate rounded border px-1 py-0.5 text-[0.7rem] leading-tight", CHIP_TONE[memberStatus(expiryOf(m), m.lastScan)])}>{m.name}</span>

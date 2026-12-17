@@ -54,6 +54,15 @@ export type MonthCalendarProps<T extends { id: string }> = {
   maxEvents?: number
   /** Count in a day's accessible name, e.g. `3 invoice`. */
   countLabel?: (count: number) => string
+  /**
+   * Days of the neighbouring months in the month grid: shown muted with their events (default, like
+   * the source), or blank and inert for screens whose data covers the shown month only.
+   */
+  outsideDays?: "show" | "blank"
+  /** Per-day count badge: on a phone only (default; chips carry it from `sm`) or at every width. */
+  dayCount?: "phone" | "always"
+  /** Heading level of the toolbar title, to fit the page's outline. */
+  titleAs?: "h2" | "h3"
 }
 
 const DRAG_TYPE = "text/plain"
@@ -101,6 +110,9 @@ export function MonthCalendar<T extends { id: string }>({
   canMoveEvent,
   maxEvents = 3,
   countLabel = (count) => `${count} item`,
+  outsideDays = "show",
+  dayCount = "phone",
+  titleAs = "h3",
 }: MonthCalendarProps<T>) {
   const [innerDate, setInnerDate] = useState(CALENDAR_TODAY)
   const [view, setView] = useState<CalendarView>(viewSwitch ? initialView : "month")
@@ -199,8 +211,16 @@ export function MonthCalendar<T extends { id: string }>({
           containsToday={range.start <= CALENDAR_TODAY && CALENDAR_TODAY <= range.end && (view === "week" || CALENDAR_TODAY.startsWith(range.month))}
           onPrev={() => step(-1)}
           onNext={() => step(1)}
+          titleAs={titleAs}
           onToday={() => navigate(CALENDAR_TODAY)}
-          onViewChange={setView}
+          onViewChange={(next) => {
+            // Keep the selected day in view when switching, as the source does.
+            setView(next)
+            if (selectedDay && !calendarRange(anchor, next).cells.some((c) => c.day === selectedDay && c.inMonth)) {
+              if (date === undefined) setInnerDate(selectedDay)
+              onDateChange?.(selectedDay, calendarRange(selectedDay, next))
+            }
+          }}
         />
       )}
 
@@ -212,6 +232,7 @@ export function MonthCalendar<T extends { id: string }>({
             </div>
           ))}
           {range.cells.map((cell) => {
+            if (!cell.inMonth && outsideDays === "blank") return <div key={cell.day} aria-hidden className="min-h-14 bg-muted/30 sm:min-h-24" />
             const events = eventsByDay.get(cell.day) ?? []
             return (
               <div
@@ -223,12 +244,19 @@ export function MonthCalendar<T extends { id: string }>({
                   cellState(cell.day),
                 )}
               >
-                {dayNumber(cell.day, cell.date)}
-                {events.length > 0 && (
-                  <span className="self-center rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground tabular-nums sm:hidden">
-                    {events.length}
-                  </span>
-                )}
+                <span className="flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-1">
+                  {dayNumber(cell.day, cell.date)}
+                  {events.length > 0 && (
+                    <span
+                      className={cn(
+                        "self-center rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground tabular-nums",
+                        dayCount === "phone" && "sm:hidden",
+                      )}
+                    >
+                      {events.length}
+                    </span>
+                  )}
+                </span>
                 <div className="hidden min-w-0 flex-col gap-0.5 sm:flex">
                   {events.slice(0, maxEvents).map((item) => eventLabel(item, cell.day))}
                   {events.length > maxEvents && <span className="px-1 text-[11px] text-muted-foreground">+{events.length - maxEvents} lagi</span>}

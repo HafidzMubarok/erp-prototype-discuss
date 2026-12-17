@@ -20,8 +20,10 @@ export function CalendarToolbar({
   onNext,
   onToday,
   onViewChange,
+  titleAs: Title = "h3",
 }: {
   title: string
+  titleAs?: "h2" | "h3"
   view: CalendarView
   viewSwitch: boolean
   containsToday: boolean
@@ -33,9 +35,9 @@ export function CalendarToolbar({
   const unit = view === "week" ? "Minggu" : "Bulan"
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-      <h3 className="text-base font-semibold" aria-live="polite">
+      <Title className="text-base font-semibold" aria-live="polite">
         {title}
-      </h3>
+      </Title>
       <div className="flex flex-wrap items-center gap-1">
         <Button variant="outline" size="icon-sm" aria-label={`${unit} sebelumnya`} onClick={onPrev}>
           <RiArrowLeftSLine />

@@ -375,11 +375,13 @@ function ContentCalendar({
         <MonthCalendar
           viewSwitch
           initialView="week"
-          onDateChange={() => setSelectedDay(null)}
+          // Navigating drops the selection; a view switch that recentres on the selected day keeps it.
+          onDateChange={(next) => setSelectedDay((current) => (current === next ? current : null))}
           eventsByDay={byDay}
           selectedDay={selectedDay}
           onDayClick={setSelectedDay}
           countLabel={(n) => `${n} konten`}
+          dayCount="always"
           eventTitle={(c) => c.title}
           renderEvent={(c, { view }) => {
             const tone = c.status === "published" ? "border-l-primary" : c.status === "idea" || c.status === "draft" ? "border-dashed" : undefined

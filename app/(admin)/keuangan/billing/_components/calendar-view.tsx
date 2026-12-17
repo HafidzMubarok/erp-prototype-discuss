@@ -154,6 +154,7 @@ export function CalendarView() {
               selectedDay={selected}
               onDayClick={setSelected}
               countLabel={(n) => `${n} invoice`}
+              outsideDays="blank"
               eventTitle={(inv) => `${inv.memberName} · ${INVOICE_STATUS_LABEL[inv.status]}`}
               renderEvent={(inv) => (
                 <StatusBadge tone={tone[inv.status]} className="h-5 w-full justify-start overflow-hidden px-1.5 text-[11px]">
