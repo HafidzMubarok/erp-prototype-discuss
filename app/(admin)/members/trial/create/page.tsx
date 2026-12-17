@@ -1,9 +1,8 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
 import { routeMetadata } from "@/lib/nav"
+import { TrialCreateForm } from "../_components/trial-create-form"
 
-// Placeholder: task P-5 replaces this file with the real screen.
 export const metadata = routeMetadata("/members/trial/create")
 
 export default function Page() {
-  return <ComingSoon route="/members/trial/create" />
+  return <TrialCreateForm />
 }
