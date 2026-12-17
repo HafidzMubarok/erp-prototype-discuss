@@ -1,9 +1,15 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
-import { routeMetadata } from "@/lib/nav"
+import { Suspense } from "react"
 
-// Placeholder: task P-2 replaces this file with the real screen.
+import { routeMetadata } from "@/lib/nav"
+import { MemberEdit } from "../_components/member-edit"
+
 export const metadata = routeMetadata("/members/edit")
 
 export default function Page() {
-  return <ComingSoon route="/members/edit" />
+  // The member comes from `?source_id=` (read on the client), so the screen needs a Suspense boundary.
+  return (
+    <Suspense fallback={null}>
+      <MemberEdit />
+    </Suspense>
+  )
 }
