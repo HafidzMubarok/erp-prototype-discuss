@@ -49,7 +49,8 @@ export function RichTextEditor({
   function exec({ command, arg }: Action) {
     ref.current?.focus()
     if (command === "code") {
-      document.execCommand("insertHTML", false, `<code>${window.getSelection()?.toString() || "kode"}</code>`)
+      const selected = (window.getSelection()?.toString() || "kode").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      document.execCommand("insertHTML", false, `<code>${selected}</code>`)
     } else {
       document.execCommand(command, false, arg)
     }
