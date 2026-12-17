@@ -375,7 +375,7 @@ function ContentCalendar({
         <MonthCalendar
           viewSwitch
           initialView="week"
-          // Navigating drops the selection; a view switch that recentres on the selected day keeps it.
+          // Navigating drops the selection unless the new anchor is the selected day (a view switch recentres on it).
           onDateChange={(next) => setSelectedDay((current) => (current === next ? current : null))}
           eventsByDay={byDay}
           selectedDay={selectedDay}
