@@ -132,7 +132,7 @@ export function MonthCalendar<T extends { id: string }>({
                 dragOver === cell.key && "bg-highlight/20",
               )}
             >
-              <div className="flex items-center justify-between gap-1">
+              <div className="flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-1">
                 <span
                   className={cn(
                     "inline-flex size-5 items-center justify-center rounded-full text-xs tabular-nums",

@@ -1,5 +1,7 @@
 "use client"
 
+import { useEffect, useRef } from "react"
+
 import { cn } from "@/lib/utils"
 
 export type TabOption = { key: string; label: string; count?: number }
@@ -19,8 +21,15 @@ export function TabFilter({
   onChange: (key: string) => void
   label: string
 }) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  // A filter opened from a link (e.g. `?historyAction=kosong`) may sit past the visible edge.
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.scrollIntoView({ inline: "nearest", block: "nearest" })
+  }, [value])
+
   return (
-    <div role="group" aria-label={label} className="-mx-1 flex max-w-full gap-1.5 overflow-x-auto px-1 pb-1">
+    <div ref={ref} role="group" aria-label={label} className="-mx-1 flex max-w-full gap-1.5 overflow-x-auto px-1 pb-1">
       {options.map((option) => {
         const active = option.key === value
         return (

@@ -371,7 +371,7 @@ function ContentCalendar({
   const selected = selectedDay ? (byDay.get(selectedDay) ?? []) : []
 
   return (
-    <div className="flex flex-col-reverse items-start gap-6 lg:flex-row">
+    <div className="flex flex-col items-start gap-6 lg:flex-row">
       <div className="w-full min-w-0 flex-1">
         <MonthCalendar
           month={month}

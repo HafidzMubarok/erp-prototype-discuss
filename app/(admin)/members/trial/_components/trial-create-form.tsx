@@ -110,7 +110,7 @@ export function TrialCreateForm() {
           <CardTitle className="text-lg">Data member</CardTitle>
         </CardHeader>
         <form onSubmit={submit} noValidate>
-          <CardContent className="grid grid-cols-1 gap-4">
+          <CardContent className="grid grid-cols-1 gap-4 pb-4">
             <Field label="Email" htmlFor="tm-email" required error={errors.email}>
               <Input id="tm-email" type="email" inputMode="email" autoComplete="off" placeholder="nama@domain.example" value={values.email} onChange={(e) => set("email", e.target.value)} aria-invalid={!!errors.email} className="bg-card" />
             </Field>

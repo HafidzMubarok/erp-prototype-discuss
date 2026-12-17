@@ -59,7 +59,7 @@ function CalendarContent() {
     <PageContainer>
       <TrialHeader description="Kalender masa berakhir trial: tiap member ditempatkan pada hari trialnya berakhir. Seret member ke hari lain untuk memindahkan expired (data contoh)." />
 
-      <div className="flex flex-col-reverse items-start gap-6 lg:flex-row">
+      <div className="flex flex-col items-start gap-6 lg:flex-row">
         <Card className="w-full min-w-0 flex-1">
           <CardContent className="flex flex-col gap-4">
             <MonthCalendar

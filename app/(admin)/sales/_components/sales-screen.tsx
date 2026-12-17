@@ -325,7 +325,7 @@ function SalesContent() {
                       value={lead.leadSize}
                       options={sizeOptions}
                       onChange={(v) => update(lead.id, { leadSize: v as LeadSize })}
-                      className="w-44"
+                      className="w-52"
                     />
                   </TableCell>
                   <TableCell>

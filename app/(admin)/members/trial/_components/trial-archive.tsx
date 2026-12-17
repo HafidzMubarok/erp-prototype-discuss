@@ -95,7 +95,7 @@ function ArchiveContent() {
           ]}
         />
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-          <div className="relative min-w-0 flex-1 lg:max-w-72">
+          <div className="relative min-w-0 flex-1 lg:min-w-52 lg:max-w-72">
             <RiSearchLine className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               aria-label="Cari member trial"

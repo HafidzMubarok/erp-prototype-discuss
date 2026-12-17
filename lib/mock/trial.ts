@@ -115,7 +115,16 @@ const PLAN_WEIGHTS: [PlanName, number][] = [
 
 type Built = { member: TrialMember }
 
-function buildMembers(count: number, firstDaysAgo: number, lastDaysAgo: number, seed: number, idPrefix: string, histories: (HistoryActionKey | null)[]): TrialMember[] {
+function buildMembers(
+  count: number,
+  firstDaysAgo: number,
+  lastDaysAgo: number,
+  seed: number,
+  idPrefix: string,
+  histories: (HistoryActionKey | null)[],
+  /** Every n-th member got a trial extension and is still running (0 = none). */
+  extendedEvery = 0,
+): TrialMember[] {
   const rand = mulberry32(seed)
   const pick = <T,>(items: readonly T[]) => items[Math.floor(rand() * items.length)]
   const pickPlan = () => {
@@ -144,10 +153,11 @@ function buildMembers(count: number, firstDaysAgo: number, lastDaysAgo: number, 
 
     // Trial length differs per member (and can be extended): 7 to 21 days.
     const length = pick([7, 7, 10, 14, 14, 14, 21])
-    const expiredAt = dayString(created + length * DAY_MS)
+    const extended = extendedEvery > 0 && i % extendedEvery === 0
+    const expiredAt = extended ? dayString(TODAY + (3 + Math.floor(rand() * 28)) * DAY_MS) : dayString(created + length * DAY_MS)
     const planName = pickPlan()
 
-    const intensity = rand() < 0.22 ? 0 : 6 + Math.floor(rand() * 90) // 0 = never scans
+    const intensity = rand() < 0.22 && !extended ? 0 : 6 + Math.floor(rand() * 90) // 0 = never scans
     const scans: number[] = []
     for (let d = SCAN_DAYS - 1; d >= 0; d--) {
       const dayMs = TODAY - d * DAY_MS
@@ -223,7 +233,7 @@ const archiveHistories = shuffled(
   ],
   23,
 )
-export const trialArchive: TrialMember[] = buildMembers(archiveHistories.length, 150, TRIAL_WINDOW_DAYS + 1, 777001, "AR", archiveHistories)
+export const trialArchive: TrialMember[] = buildMembers(archiveHistories.length, 150, TRIAL_WINDOW_DAYS + 1, 777001, "AR", archiveHistories, 9)
 
 // ─── Derived values ──────────────────────────────────────────────────────────
 
