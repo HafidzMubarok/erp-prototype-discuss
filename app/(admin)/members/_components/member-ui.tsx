@@ -99,7 +99,7 @@ export function FilterTabs({
   label: string
 }) {
   return (
-    <div role="tablist" aria-label={label} className="flex max-w-full gap-1.5 overflow-x-auto pb-1">
+    <div role="tablist" aria-label={label} className="flex max-w-full flex-wrap gap-1.5">
       {options.map((option) => {
         const active = option.key === value
         return (
