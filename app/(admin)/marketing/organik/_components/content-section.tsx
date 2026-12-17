@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import { RiAddLine, RiCalendarLine, RiDeleteBinLine, RiEditLine, RiExternalLinkLine, RiListUnordered, RiSearchLine } from "@remixicon/react"
 
+import { CalendarChip, CALENDAR_TODAY, MonthCalendar, type CalendarView } from "@/components/calendar/month-calendar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -12,7 +13,6 @@ import { formatDate, formatDateTime } from "@/lib/format"
 import { CONTENT_STATUSES, type ContentItem, type ContentStatus, type SocialAccount } from "@/lib/mock/marketing"
 import { cn } from "@/lib/utils"
 import { ConfirmDialog } from "../../_components/kit/confirm-dialog"
-import { INITIAL_MONTH, MonthCalendar, TODAY_DAY, type MonthState } from "../../_components/kit/month-calendar"
 import { OptionSelect } from "../../_components/kit/option-select"
 import { PageSizeSelect, Pager } from "../../_components/kit/pager"
 import { useProtoToast } from "../../_components/kit/proto-toast"
@@ -31,6 +31,9 @@ import {
   scheduledDay,
   statusOptions,
 } from "./organik-parts"
+
+/** The content calendar opens in the week row, like the source. */
+const ORGANIK_INITIAL_VIEW: CalendarView = "week"
 
 type View = "list" | "calendar"
 type DialogState = { item?: ContentItem; defaultSchedule?: string } | null
@@ -356,8 +359,10 @@ function ContentCalendar({
   onCreate: (day: string) => void
   onMove: (id: string, day: string) => void
 }) {
-  const [month, setMonth] = useState<MonthState>(INITIAL_MONTH)
-  const [selectedDay, setSelectedDay] = useState<string | null>(TODAY_DAY)
+  const [selectedDay, setSelectedDay] = useState<string | null>(CALENDAR_TODAY)
+  // The week row needs the full card width for readable titles, so the day panel moves under it.
+  const [calendarView, setCalendarView] = useState<CalendarView>(ORGANIK_INITIAL_VIEW)
+  const week = calendarView === "week"
 
   const byDay = useMemo(() => {
     const map = new Map<string, ContentItem[]>()
@@ -371,24 +376,42 @@ function ContentCalendar({
   const selected = selectedDay ? (byDay.get(selectedDay) ?? []) : []
 
   return (
-    <div className="flex flex-col items-start gap-6 lg:flex-row">
+    <div className={cn("flex flex-col items-start gap-6", !week && "lg:flex-row")}>
       <div className="w-full min-w-0 flex-1">
         <MonthCalendar
-          month={month}
-          onMonthChange={(m) => {
-            setMonth(m)
-            setSelectedDay(null)
-          }}
-          itemsByDay={byDay}
+          viewSwitch
+          initialView={ORGANIK_INITIAL_VIEW}
+          onViewChange={setCalendarView}
+          // Navigating drops the selection unless the new anchor is the selected day (a view switch recentres on it).
+          onDateChange={(next) => setSelectedDay((current) => (current === next ? current : null))}
+          eventsByDay={byDay}
           selectedDay={selectedDay}
-          onSelectDay={setSelectedDay}
-          chipLabel={(c) => (showPlatform ? `${platformShort(platformOf(c, accounts))} · ${c.title}` : c.title)}
-          chipClassName={(c) => (c.status === "published" ? "border-l-primary" : c.status === "idea" || c.status === "draft" ? "border-dashed" : "")}
-          onMoveItem={onMove}
+          onDayClick={setSelectedDay}
+          countLabel={(n) => `${n} konten`}
+          dayCount="always"
+          eventTitle={(c) => c.title}
+          renderEvent={(c, { view }) => {
+            const tone = c.status === "published" ? "border-l-primary" : c.status === "idea" || c.status === "draft" ? "border-dashed" : undefined
+            const platform = platformOf(c, accounts)
+            // The month grid has room for one line: short platform code and title. The week row shows
+            // the platform's name, the format and the full title.
+            if (view === "month") return <CalendarChip className={tone}>{showPlatform ? `${platformShort(platform)} · ${c.title}` : c.title}</CalendarChip>
+            return (
+              <CalendarChip wrap className={cn("flex flex-col gap-0.5 py-1", tone)}>
+                <span className="text-[10px] text-muted-foreground">
+                  {showPlatform && <span className="font-medium text-foreground">{platformLabel(platform)} · </span>}
+                  {formatLabel(c.format)}
+                  {c.scheduledAt && ` · ${formatDateTime(c.scheduledAt).split(", ").pop()}`}
+                </span>
+                <span className="font-medium">{c.title}</span>
+              </CalendarChip>
+            )
+          }}
+          onMoveEvent={onMove}
         />
         {unscheduled > 0 && <p className="mt-2 text-xs text-muted-foreground">{unscheduled} konten belum dijadwalkan, lihat di daftar.</p>}
       </div>
-      <div className="w-full shrink-0 rounded-lg border bg-card p-3 lg:w-80">
+      <div className={cn("w-full shrink-0 rounded-lg border bg-card p-3", !week && "lg:w-80")}>
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="text-sm font-semibold">{selectedDay ? formatDate(selectedDay) : "Pilih hari"}</h3>

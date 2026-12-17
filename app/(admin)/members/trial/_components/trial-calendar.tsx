@@ -9,10 +9,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input"
 import { PageContainer } from "@/components/layout/page-header"
 import { StatusBadge } from "@/components/layout/status-badge"
-import { formatDate, MONTHS_ID } from "@/lib/format"
+import { CalendarChip, CALENDAR_TODAY, calendarRange, MonthCalendar } from "@/components/calendar/month-calendar"
+import { formatDate } from "@/lib/format"
 import { TODAY_KEY, trialArchive, trialMembers, trialStatus, type TrialMember, type TrialStatus } from "@/lib/mock/trial"
 import { Field } from "../../../marketing/_components/kit/field"
-import { INITIAL_MONTH, MonthCalendar, monthKeyPrefix, type MonthState } from "../../../marketing/_components/kit/month-calendar"
 import { ProtoToastProvider, useProtoToast } from "../../../marketing/_components/kit/proto-toast"
 import { TrialHeader, TrialStatusBadge } from "./trial-shared"
 
@@ -30,7 +30,9 @@ function CalendarContent() {
   const toast = useProtoToast()
   // Prototype: moved expiry days live in state only. Keyed by member id.
   const [moved, setMoved] = useState<Record<string, string>>({})
-  const [month, setMonth] = useState<MonthState>(INITIAL_MONTH)
+  const [date, setDate] = useState(CALENDAR_TODAY)
+  const month = calendarRange(date, "month")
+  const monthKey = month.month
   const [selectedDay, setSelectedDay] = useState<string | null>(TODAY_KEY)
   const [moving, setMoving] = useState<{ member: TrialMember; day: string } | null>(null)
 
@@ -47,11 +49,10 @@ function CalendarContent() {
   }, [entries])
 
   const monthCounts = useMemo(() => {
-    const prefix = monthKeyPrefix(month)
     const counts: Record<TrialStatus, number> = { active: 0, inactive: 0, expired: 0 }
-    for (const e of entries) if (e.expiredAt.startsWith(prefix)) counts[e.status] += 1
+    for (const e of entries) if (e.expiredAt.startsWith(monthKey)) counts[e.status] += 1
     return { counts, total: counts.active + counts.inactive + counts.expired }
-  }, [entries, month])
+  }, [entries, monthKey])
 
   const selectedItems = selectedDay ? (byDay.get(selectedDay) ?? []) : []
 
@@ -63,24 +64,28 @@ function CalendarContent() {
         <Card className="w-full min-w-0 flex-1">
           <CardContent className="flex flex-col gap-4">
             <MonthCalendar
-              month={month}
-              onMonthChange={(m) => {
-                setMonth(m)
+              date={date}
+              onDateChange={(next) => {
+                setDate(next)
                 setSelectedDay(null)
               }}
-              itemsByDay={byDay}
+              eventsByDay={byDay}
               selectedDay={selectedDay}
-              onSelectDay={setSelectedDay}
-              chipLabel={(e) => e.m.name}
-              chipClassName={(e) => (e.status === "expired" ? "opacity-60" : e.status === "inactive" ? "border-dashed" : "")}
-              onMoveItem={(id, day) => {
+              onDayClick={setSelectedDay}
+              countLabel={(n) => `${n} trial berakhir`}
+              dayCount="always"
+              eventTitle={(e) => e.m.name}
+              renderEvent={(e) => (
+                <CalendarChip className={e.status === "expired" ? "opacity-60" : e.status === "inactive" ? "border-dashed" : undefined}>{e.m.name}</CalendarChip>
+              )}
+              onMoveEvent={(id, day) => {
                 const member = ALL_MEMBERS.find((m) => m.id === id)
                 if (member && expiryOf(member) !== day) setMoving({ member, day })
               }}
             />
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="text-muted-foreground">
-                {MONTHS_ID[month.month - 1]} {month.year}:
+                {month.title}:
               </span>
               <StatusBadge tone="success">Aktif {monthCounts.counts.active}</StatusBadge>
               <StatusBadge tone="warning">Tidak aktif {monthCounts.counts.inactive}</StatusBadge>

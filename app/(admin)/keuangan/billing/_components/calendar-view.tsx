@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import { RiCalendarCheckLine, RiCalendarEventLine, RiCalendarLine, RiPencilLine } from "@remixicon/react"
 
+import { MonthCalendar } from "@/components/calendar/month-calendar"
 import { StatusBadge, type StatusTone } from "@/components/layout/status-badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -14,7 +15,6 @@ import {
   MOCK_PERIOD,
   TODAY,
   dayString,
-  daysInMonth,
   diffDays,
   getInvoices,
   shiftPeriod,
@@ -32,9 +32,7 @@ import { EditInvoiceDialog } from "./invoice-list-dialogs"
 
 type Mode = "due" | "expired"
 
-const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
 const tone: Record<InvoiceStatus, StatusTone> = { paid: "success", pending: "warning", overdue: "danger" }
-const MAX_CHIPS = 3
 
 /** The day an invoice sits on: its due day, or its member's expiry day in "expired" mode. */
 const dayOf = (invoice: Invoice, mode: Mode) => (mode === "due" ? invoice.dueDate : invoice.memberExpiredAt)
@@ -64,8 +62,6 @@ export function CalendarView() {
   const [editing, setEditing] = useState<Invoice | null>(null)
   const [drop, setDrop] = useState<Drop | null>(null)
   const [syncAsk, setSyncAsk] = useState<Drop | null>(null)
-  const [dragId, setDragId] = useState<string | null>(null)
-  const [overDay, setOverDay] = useState<string | null>(null)
 
   const key = `${year}-${month}`
   const invoices = useMemo(() => store[key] ?? getInvoices(month, year), [store, key, month, year])
@@ -83,12 +79,6 @@ export function CalendarView() {
   }, [invoices, mode])
   const unplaced = mode === "expired" ? invoices.filter((i) => !i.memberExpiredAt).length : 0
 
-  // Leading blanks so the 1st lands on the right weekday (week starts Monday).
-  const lead = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 6) % 7
-  const total = daysInMonth(month, year)
-  const cells = [...Array.from({ length: lead }, () => null), ...Array.from({ length: total }, (_, i) => dayString(year, month, i + 1))]
-  while (cells.length % 7 !== 0) cells.push(null)
-
   function changePeriod(next: { month: number; year: number }) {
     setPeriod(next)
     setSelected(null)
@@ -102,10 +92,8 @@ export function CalendarView() {
     return mode === "expired" ? true : inv.status !== "paid"
   }
 
-  function requestDrop(day: string) {
-    const invoice = invoices.find((i) => i.id === dragId)
-    setDragId(null)
-    setOverDay(null)
+  function requestDrop(id: string, day: string) {
+    const invoice = invoices.find((i) => i.id === id)
     if (!invoice || dayOf(invoice, mode) === day) return
     if (day < TODAY) return setDrop({ invoice, day })
     finishDrop({ invoice, day })
@@ -158,67 +146,24 @@ export function CalendarView() {
       <div className="flex flex-col-reverse items-start gap-6 lg:flex-row">
         <Card className="w-full min-w-0 flex-1">
           <CardContent>
-            <div className="grid grid-cols-7 border-b pb-1 text-center text-xs font-medium text-muted-foreground">
-              {WEEKDAYS.map((d) => (
-                <span key={d}>{d}</span>
-              ))}
-            </div>
-            <div className="grid grid-cols-7 border-l">
-              {cells.map((day, i) => {
-                if (!day) return <div key={`b${i}`} className="min-h-14 border-r border-b bg-muted/30 md:min-h-24" />
-                const events = byDay.get(day) ?? []
-                const isToday = day === TODAY
-                const isSelected = day === selected
-                return (
-                  <div
-                    key={day}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`${formatDate(day)}, ${events.length} invoice`}
-                    onClick={() => setSelected(day)}
-                    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSelected(day)}
-                    onDragOver={(e) => {
-                      if (dragId) {
-                        e.preventDefault()
-                        setOverDay(day)
-                      }
-                    }}
-                    onDrop={(e) => {
-                      e.preventDefault()
-                      requestDrop(day)
-                    }}
-                    className={`flex min-h-14 cursor-pointer flex-col gap-1 border-r border-b p-1 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 md:min-h-24 md:p-1.5 ${isSelected ? "bg-accent" : "hover:bg-accent/50"} ${overDay === day ? "ring-2 ring-primary ring-inset" : ""}`}
-                  >
-                    <span className={`flex size-6 items-center justify-center rounded-full text-xs ${isToday ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground"}`}>
-                      {Number(day.slice(8))}
-                    </span>
-                    {events.length > 0 && (
-                      <span className="mx-auto rounded-full bg-muted px-1.5 text-[10px] font-semibold md:hidden">{events.length}</span>
-                    )}
-                    <div className="hidden min-w-0 flex-col gap-0.5 md:flex">
-                      {events.slice(0, MAX_CHIPS).map((inv) => (
-                        <span
-                          key={inv.id}
-                          draggable={movable(inv)}
-                          onDragStart={() => setDragId(inv.id)}
-                          onDragEnd={() => (setDragId(null), setOverDay(null))}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            setSelected(day)
-                          }}
-                          className={`min-w-0 ${movable(inv) ? "cursor-grab" : ""}`}
-                        >
-                          <StatusBadge tone={tone[inv.status]} className="h-5 w-full justify-start overflow-hidden px-1.5 text-[11px]">
-                            <span className="truncate">{inv.memberName}</span>
-                          </StatusBadge>
-                        </span>
-                      ))}
-                      {events.length > MAX_CHIPS && <span className="px-1 text-[11px] text-muted-foreground">+{events.length - MAX_CHIPS} lainnya</span>}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
+            {/* The period picker above drives the month, so the calendar's own toolbar is off. */}
+            <MonthCalendar
+              toolbar={false}
+              date={dayString(year, month, 1)}
+              eventsByDay={byDay}
+              selectedDay={selected}
+              onDayClick={setSelected}
+              countLabel={(n) => `${n} invoice`}
+              outsideDays="blank"
+              eventTitle={(inv) => `${inv.memberName} · ${INVOICE_STATUS_LABEL[inv.status]}`}
+              renderEvent={(inv) => (
+                <StatusBadge tone={tone[inv.status]} className="h-5 w-full justify-start overflow-hidden px-1.5 text-[11px]">
+                  <span className="truncate">{inv.memberName}</span>
+                </StatusBadge>
+              )}
+              canMoveEvent={movable}
+              onMoveEvent={requestDrop}
+            />
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-4">
               {(Object.keys(INVOICE_STATUS_LABEL) as InvoiceStatus[]).map((s) => (
                 <InvoiceStatusBadge key={s} status={s} />
