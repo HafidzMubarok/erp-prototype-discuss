@@ -111,10 +111,13 @@ mock IDs) so the links land on the right content without anyone editing the shar
   bottom nav's Menu button) and the **bottom navigation** (`components/layout/bottom-nav.tsx`) is fixed to the bottom
   with the core modules: Dashboard, Sales (`/sales`), CRM (`/members`), Keuangan (`/keuangan/billing`) and Menu. Its
   active slot is the module of the current page (`activeNavModule` in `lib/nav.ts`, same longest-match rule as the
-  sidebar); pages of other modules (Marketing, Operasional, Pengaturan, pages outside the menu) light up none.
+  sidebar; a group page without its own menu entry, e.g. `/keuangan`, lights its group); pages of other modules
+  (Marketing, Operasional, Pengaturan) and pages outside the menu light up none.
 - Screens leave room for the bottom navigation. The shell already pads the content area by `--bottom-nav-offset` (bar
   height plus the safe-area inset; `0px` from 1024 px). Anything a screen fixes to the bottom of the viewport (toasts,
   sticky action bars) is offset by the same variable, e.g. `bottom-[calc(var(--bottom-nav-offset,0px)+1rem)]`.
+- `components/ui/sidebar.tsx` is hand-edited for this (shell hook, `md:` → `lg:`): re-adding it with the shadcn CLI
+  undoes the 1024 px breakpoint, so reapply those edits after an update.
 - Screens keep `useIsMobile` (`hooks/use-mobile.ts`, 768 px) and the `md:` breakpoint for their own layouts; only the
   shell uses 1024 px.
 - Tables on mobile: scroll horizontally inside their card, or switch to a card list; the page itself never scrolls

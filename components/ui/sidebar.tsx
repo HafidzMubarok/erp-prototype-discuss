@@ -66,7 +66,8 @@ function SidebarProvider({
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }) {
-  // Shell breakpoint (1024 px), not the 768 px `useIsMobile`: below it the sidebar is a sheet.
+  // Local edit (P-6): shell breakpoint (1024 px), not the 768 px `useIsMobile`; the desktop-only
+  // classes below use `lg:` instead of `md:` to match. Reapply after `shadcn add sidebar`.
   const isMobile = useIsShellMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
 
