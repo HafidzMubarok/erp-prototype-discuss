@@ -10,7 +10,7 @@ import { getKonversiInvoices, type KonversiInvoice } from "@/lib/mock/konversi-t
 import { ConfirmDialog, DocumentDialog, ProofDialog } from "../../_components/invoice-dialogs"
 import { PeriodPicker } from "../../_components/period-picker"
 import { protoToast } from "../../_components/prototype"
-import { CreateKonversiDialog } from "./konversi-dialogs"
+import { CreateKonversiDialog, withNextNumbers } from "./konversi-dialogs"
 import { KonversiSummary } from "./konversi-summary"
 import { KonversiTable, type RowAction } from "./konversi-table"
 import { toDocument } from "./document"
@@ -66,7 +66,7 @@ export function PaidView() {
         year={period.year}
         open={recording}
         onOpenChange={setRecording}
-        onCreate={(invoice) => setInvoices((list) => [invoice, ...list])}
+        onCreate={(invoice) => setInvoices((list) => [withNextNumbers(invoice, list), ...list])}
       />
       {dialog?.kind === "proof" && (
         <ProofDialog open onOpenChange={close} number={dialog.row.invoiceNumber} fileName={dialog.row.paymentProof} amount={dialog.row.amount} paidAt={dialog.row.paidAt} />

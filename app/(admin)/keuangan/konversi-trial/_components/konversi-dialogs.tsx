@@ -240,7 +240,7 @@ function CreateFields({
   function submit() {
     if (mode === "pending" && !state.dueDate) return setError("Jatuh tempo wajib diisi")
     if (mode === "paid" && !paidAt) return setError("Tanggal bayar wajib diisi")
-    const seq = 800 + Math.floor(Math.abs(state.amount.length * 37 + member.email.length * 11) % 90)
+    const seq = 0 // placeholder; the view assigns the next free number with `withNextNumbers`
     const months = state.subscriptionType === "tahunan" ? 12 : 1
     const paid = mode === "paid"
     onSubmit({
@@ -257,7 +257,7 @@ function CreateFields({
       periodYear: year,
       dueDate: state.dueDate || addDays(paidAt, 7),
       status: paid ? "paid" : "pending",
-      receiptNumber: paid ? receiptNumber("KPAY", month, year, seq - 700) : null,
+      receiptNumber: paid ? receiptNumber("KPAY", month, year, seq) : null,
       paidAt: paid ? paidAt : null,
       conversionDate: paid ? paidAt : null,
       expiredAt: paid ? addDays(paidAt, months * 30) : null,
@@ -296,4 +296,17 @@ function CreateFields({
       </DialogFooter>
     </div>
   )
+}
+
+/** Gives a new invoice (and receipt) the next free number of its period, so numbers never repeat. */
+export function withNextNumbers(invoice: KonversiInvoice, list: KonversiInvoice[]): KonversiInvoice {
+  const tail = (value: string | null) => Number(value?.split("-").pop() ?? 0) || 0
+  const same = list.filter((i) => i.periodMonth === invoice.periodMonth && i.periodYear === invoice.periodYear)
+  const nextInvoice = Math.max(0, ...same.map((i) => tail(i.invoiceNumber))) + 1
+  const nextReceipt = Math.max(0, ...same.map((i) => tail(i.receiptNumber))) + 1
+  return {
+    ...invoice,
+    invoiceNumber: invoiceNumber("KNV", invoice.periodMonth, invoice.periodYear, nextInvoice),
+    receiptNumber: invoice.receiptNumber ? receiptNumber("KPAY", invoice.periodMonth, invoice.periodYear, nextReceipt) : null,
+  }
 }

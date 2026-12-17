@@ -8,7 +8,7 @@ import { MOCK_MONTH, MOCK_YEAR } from "@/lib/mock/clock"
 import { getKonversiInvoices, type KonversiInvoice } from "@/lib/mock/konversi-trial"
 import { ConfirmDialog, DocumentDialog } from "../../_components/invoice-dialogs"
 import { protoToast } from "../../_components/prototype"
-import { CloseInvoiceDialog, CreateKonversiDialog, EditKonversiDialog } from "./konversi-dialogs"
+import { CloseInvoiceDialog, CreateKonversiDialog, EditKonversiDialog, withNextNumbers } from "./konversi-dialogs"
 import { KonversiSummary } from "./konversi-summary"
 import { KonversiTable, type RowAction } from "./konversi-table"
 import { toDocument } from "./document"
@@ -58,7 +58,7 @@ export function PendingView() {
         year={MOCK_YEAR}
         open={creating}
         onOpenChange={setCreating}
-        onCreate={(invoice) => setInvoices((list) => [invoice, ...list])}
+        onCreate={(invoice) => setInvoices((list) => [withNextNumbers(invoice, list), ...list])}
       />
       {dialog?.kind === "close" && <CloseInvoiceDialog row={dialog.row} open onOpenChange={close} onConfirm={(change) => patch(dialog.row.id, change)} />}
       {dialog?.kind === "print" && <DocumentDialog kind="invoice" open onOpenChange={close} data={toDocument(dialog.row)} />}

@@ -136,7 +136,7 @@ export function InvoiceListView() {
 
   function createInvoice(member: BillingMember, values: { planName: Invoice["planName"]; planPrice: number; subscriptionType: Invoice["subscriptionType"]; amount: number; dueDate: string; notes: string | null }) {
     update((rows) => {
-      const seq = rows.length + 1
+      const seq = Math.max(0, ...rows.map((r) => Number(r.invoiceNumber.split("-").pop()))) + 1
       const created: Invoice = {
         id: `inv-new-${year}${month}-${seq}`,
         invoiceNumber: invoiceNumber("INV", month, year, seq),
@@ -386,7 +386,7 @@ export function InvoiceListView() {
           open
           onOpenChange={(o) => !o && setDialog(null)}
           onConfirm={(paidAt, proof) => {
-            const seq = invoices.filter((r) => r.receiptNumber).length + 1
+            const seq = Math.max(0, ...invoices.map((r) => Number(r.receiptNumber?.split("-").pop() ?? 0))) + 1
             patch(dialog.invoice.id, {
               status: "paid",
               paidAt,
