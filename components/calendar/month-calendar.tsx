@@ -78,7 +78,8 @@ export function CalendarChip({ children, className, wrap = false }: { children: 
     <span
       className={cn(
         "block rounded border-l-2 border-l-foreground/40 bg-muted px-1 py-0.5 text-[11px] leading-tight text-foreground",
-        wrap ? "hyphens-auto [overflow-wrap:break-word]" : "truncate",
+        // <html lang="id"> lets hyphens-auto split long Indonesian words; wrap-break-word is the last resort.
+        wrap ? "hyphens-auto wrap-break-word" : "truncate",
         className,
       )}
     >
@@ -205,7 +206,7 @@ export function MonthCalendar<T extends { id: string }>({
     )
 
   return (
-    <div lang="id" className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3">
       {toolbar && (
         <CalendarToolbar
           title={range.title}

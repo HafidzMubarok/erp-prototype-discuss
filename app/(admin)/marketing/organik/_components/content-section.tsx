@@ -32,6 +32,9 @@ import {
   statusOptions,
 } from "./organik-parts"
 
+/** The content calendar opens in the week row, like the source. */
+const ORGANIK_INITIAL_VIEW: CalendarView = "week"
+
 type View = "list" | "calendar"
 type DialogState = { item?: ContentItem; defaultSchedule?: string } | null
 
@@ -358,7 +361,7 @@ function ContentCalendar({
 }) {
   const [selectedDay, setSelectedDay] = useState<string | null>(CALENDAR_TODAY)
   // The week row needs the full card width for readable titles, so the day panel moves under it.
-  const [calendarView, setCalendarView] = useState<CalendarView>("week")
+  const [calendarView, setCalendarView] = useState<CalendarView>(ORGANIK_INITIAL_VIEW)
   const week = calendarView === "week"
 
   const byDay = useMemo(() => {
@@ -377,7 +380,7 @@ function ContentCalendar({
       <div className="w-full min-w-0 flex-1">
         <MonthCalendar
           viewSwitch
-          initialView="week"
+          initialView={ORGANIK_INITIAL_VIEW}
           onViewChange={setCalendarView}
           // Navigating drops the selection unless the new anchor is the selected day (a view switch recentres on it).
           onDateChange={(next) => setSelectedDay((current) => (current === next ? current : null))}
