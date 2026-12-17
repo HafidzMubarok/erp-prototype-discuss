@@ -33,7 +33,7 @@ export function ProtoToastProvider({ children }: { children: React.ReactNode }) 
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-4 bottom-4 z-[100] flex flex-col items-end gap-2 sm:inset-x-auto sm:right-4"
+        className="pointer-events-none fixed inset-x-4 bottom-[calc(1rem+var(--bottom-nav-offset,0px))] z-[100] flex flex-col items-end gap-2 sm:inset-x-auto sm:right-4"
       >
         {items.map((item) => (
           <div
