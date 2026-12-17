@@ -42,7 +42,7 @@ export function DashboardContent() {
         title="Dashboard"
         description={
           <>
-            Ringkasan data real-time {APP_NAME}. Diperbarui pukul {timeFormat.format(updatedAt)}.
+            Ringkasan data {APP_NAME} (data contoh). Diperbarui pukul {timeFormat.format(updatedAt)}.
           </>
         }
         actions={

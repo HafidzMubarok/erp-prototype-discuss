@@ -54,6 +54,21 @@ Dynamic routes (`/tickets/[id]`, `/laporan-masalah/[id]`): `cacheComponents` is 
 mock IDs so the pages prerender; the shell already reads the pathname inside `Suspense`, so unknown IDs do not break the
 build.
 
+## Incoming links (contract between tasks)
+
+Shared files already link into screens owned by later tasks. The owning task must accept these URLs (filter keys and
+mock IDs) so the links land on the right content without anyone editing the shared files.
+
+| From | Link | Owner must provide |
+| --- | --- | --- |
+| Dashboard, Trial cards | `/members/trial?historyAction=resi-packing\|alat-scanner\|integrasi\|siap-konversi\|retensi\|kosong` | P-2: Trial list filter by last history action (`kosong` = no history yet) |
+| Dashboard, Member Baru cards | `/members/new?training=untrained\|trained`, `?status=active\|inactive`, `?integration=integrated\|manual` | P-2: Member Baru filters |
+| Dashboard, Total cards | `/sales`, `/members/trial`, `/members/new`, `/members` | P-2, P-4 |
+| Dashboard, Keuangan cards | `/keuangan/billing/invoice-list`, `/keuangan/konversi-trial/list`, `/keuangan/konversi-trial/pending` | P-3 |
+| Notification bell (`lib/mock/notifications.ts`) | `/tickets/TKT-1042`, `TKT-1038`, `TKT-1031`, `TKT-1027` | P-4: tickets with these numbers in its mock data |
+| Notification bell | `/laporan-masalah/LM-0217` | P-4: a report with this ID (about delayed Marketplace B order sync) |
+| User menu "Keluar" | `/login` | P-4 |
+
 ## Mock data pattern
 
 - One typed module per domain in `lib/mock/` (`dashboard.ts`, `notifications.ts`, `admin.ts`, later `members.ts`,

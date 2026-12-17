@@ -59,7 +59,11 @@ function NavGroup({ item, activeHref }: { item: NavItem; activeHref?: string }) 
             <DropdownMenuGroup>
               <DropdownMenuLabel>{item.title}</DropdownMenuLabel>
               {children.map((child) => (
-                <DropdownMenuItem key={child.title} render={<Link href={child.href ?? "#"} />}>
+                <DropdownMenuItem
+                  key={child.title}
+                  className={cn(child.href === activeHref && "font-medium [&_svg]:text-highlight")}
+                  render={<Link href={child.href ?? "#"} aria-current={child.href === activeHref ? "page" : undefined} />}
+                >
                   {child.icon && <child.icon />}
                   {child.title}
                 </DropdownMenuItem>

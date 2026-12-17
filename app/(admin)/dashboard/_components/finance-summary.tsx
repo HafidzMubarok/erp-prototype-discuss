@@ -67,7 +67,7 @@ function EditableAmount({ amount, onSave }: { amount: number | null; onSave: (va
       type="button"
       onClick={start}
       title="Klik untuk mengubah"
-      className="-mx-1 flex items-center gap-1.5 rounded-md px-1 text-left outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="-mx-1 flex items-center gap-1.5 rounded-md px-1 text-left whitespace-nowrap outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       {amount === null ? <span className="text-base font-semibold text-muted-foreground">Belum diisi</span> : formatRupiahOrDash(amount)}
       <RiEditLine className="size-4 shrink-0 opacity-60" />
@@ -132,7 +132,7 @@ export function FinanceSummarySection() {
           value={formatRupiahOrDash(summary.totalRealisasi)}
           subLabel="Billing lunas + konversi dibayar"
         />
-        <StatCard size="money" label="Kurang" status="danger" value={formatRupiahOrDash(summary.kurang)} subLabel="Target − total realisasi" />
+        <StatCard size="money" label="Kurang" status={summary.kurang > 0 ? "danger" : "success"} value={formatRupiahOrDash(summary.kurang)} subLabel="Target − total realisasi" />
         <StatCard
           size="money"
           label="Est. Pengeluaran"
