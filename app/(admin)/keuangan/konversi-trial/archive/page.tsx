@@ -1,9 +1,8 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
 import { routeMetadata } from "@/lib/nav"
+import { ArchiveView } from "../_components/archive-view"
 
-// Placeholder: task P-3 replaces this file with the real screen.
 export const metadata = routeMetadata("/keuangan/konversi-trial/archive")
 
 export default function Page() {
-  return <ComingSoon route="/keuangan/konversi-trial/archive" />
+  return <ArchiveView />
 }

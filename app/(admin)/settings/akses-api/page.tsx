@@ -1,9 +1,8 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
 import { routeMetadata } from "@/lib/nav"
+import { AksesApiContent } from "./_components/akses-api-content"
 
-// Placeholder: task P-4 replaces this file with the real screen.
 export const metadata = routeMetadata("/settings/akses-api")
 
-export default function Page() {
-  return <ComingSoon route="/settings/akses-api" />
+export default function AksesApiPage() {
+  return <AksesApiContent />
 }

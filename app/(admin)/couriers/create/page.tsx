@@ -1,9 +1,8 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
 import { routeMetadata } from "@/lib/nav"
+import { CourierForm } from "../_components/courier-form"
 
-// Placeholder: task P-4 replaces this file with the real screen.
 export const metadata = routeMetadata("/couriers/create")
 
 export default function Page() {
-  return <ComingSoon route="/couriers/create" />
+  return <CourierForm mode="create" />
 }

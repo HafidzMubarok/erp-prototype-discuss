@@ -1,9 +1,14 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
 import { routeMetadata } from "@/lib/nav"
+import { issueReports } from "@/lib/mock/laporan-masalah"
+import { ReportDetail } from "../_components/report-detail"
 
-// Placeholder: task P-4 replaces this file with the real screen.
 export const metadata = routeMetadata("/laporan-masalah/[id]")
 
-export default function Page() {
-  return <ComingSoon route="/laporan-masalah/[id]" />
+export function generateStaticParams() {
+  return issueReports.map((r) => ({ id: r.id }))
+}
+
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  return <ReportDetail id={id} />
 }
