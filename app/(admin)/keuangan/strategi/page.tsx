@@ -1,9 +1,14 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
+import { PageContainer, PageHeader } from "@/components/layout/page-header"
 import { routeMetadata } from "@/lib/nav"
+import { StrategyView } from "./_components/strategy-view"
 
-// Placeholder: task P-3 replaces this file with the real screen.
 export const metadata = routeMetadata("/keuangan/strategi")
 
 export default function Page() {
-  return <ComingSoon route="/keuangan/strategi" />
+  return (
+    <PageContainer>
+      <PageHeader title="Strategi" description="Simulasi pemasukan bulanan: kelompokkan member dan hitung perkiraannya" />
+      <StrategyView />
+    </PageContainer>
+  )
 }
