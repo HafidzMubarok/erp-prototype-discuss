@@ -1,9 +1,14 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
+import { PageContainer, PageHeader } from "@/components/layout/page-header"
 import { routeMetadata } from "@/lib/nav"
+import { ForecastView } from "./_components/forecast-view"
 
-// Placeholder: task P-3 replaces this file with the real screen.
 export const metadata = routeMetadata("/keuangan/forecast")
 
 export default function Page() {
-  return <ComingSoon route="/keuangan/forecast" />
+  return (
+    <PageContainer>
+      <PageHeader title="Forecast" description="Proyeksi pemasukan, pengeluaran, dan laba/rugi 12 bulan" />
+      <ForecastView />
+    </PageContainer>
+  )
 }

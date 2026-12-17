@@ -1,9 +1,9 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
 import { routeMetadata } from "@/lib/nav"
+import { InvoiceListView } from "./_components/invoice-list-view"
 
-// Placeholder: task P-3 replaces this file with the real screen.
 export const metadata = routeMetadata("/keuangan/billing")
 
+/** Billing opens on its first tab, the invoice list (same view as /keuangan/billing/invoice-list). */
 export default function Page() {
-  return <ComingSoon route="/keuangan/billing" />
+  return <InvoiceListView />
 }

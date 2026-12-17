@@ -1,9 +1,9 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
 import { routeMetadata } from "@/lib/nav"
+import { PaidView } from "./_components/paid-view"
 
-// Placeholder: task P-3 replaces this file with the real screen.
 export const metadata = routeMetadata("/keuangan/konversi-trial")
 
+// The section root shows the first tab (Sudah Bayar), like the source's redirect to /list.
 export default function Page() {
-  return <ComingSoon route="/keuangan/konversi-trial" />
+  return <PaidView />
 }

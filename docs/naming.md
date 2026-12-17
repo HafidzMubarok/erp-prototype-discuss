@@ -44,6 +44,20 @@ Docs, code, comments and commits are in English; **UI labels are Indonesian**.
 | Shop integration statuses (expired, expiring, sync stalled) | Expired / Akan expired / Sinkron macet | `expired`, `expiring`, `sync-stalled` |
 | Connector authorization page (outside the admin) | not cloned | — |
 
+## Invoice and receipt numbers
+
+Numbers keep the source's shape (`<prefix>-mmYY-ssss`) but the prefix of a trial-conversion invoice is neutral:
+
+| Document | Source prefix (do not use) | Use instead |
+| --- | --- | --- |
+| Renewal invoice (Billing) | `INV-` | `INV-` (unchanged, e.g. `INV-1226-0042`) |
+| Renewal receipt | `PAY-` | `PAY-` (unchanged) |
+| Trial-conversion invoice (Konversi Trial) | `CLS-` | `KNV-` (e.g. `KNV-1226-0007`) |
+| Trial-conversion receipt | `CPAY-` | `KPAY-` |
+
+Bank-transfer details on printed invoices are fake (`Bank Contoh`, account `0000-000-0000`); the product has no
+payment gateway, only bank transfer.
+
 ## Generic terms that stay
 
 Member, Trial, Billing, Invoice, Paket Basic / Standar / Pro / Premium / Enterprise, Kurir, Artikel, Tiket, Onboarding,
