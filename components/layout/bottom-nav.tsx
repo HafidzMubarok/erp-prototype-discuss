@@ -30,8 +30,11 @@ const shortcuts: Shortcut[] = (
 const slotClass =
   "flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-[11px] leading-tight font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-5 [&_svg]:shrink-0"
 
-/** Same look as the sidebar's active entry: accent background, amber icon. */
-const activeClass = "bg-sidebar-accent text-sidebar-accent-foreground [&_svg]:text-sidebar-primary"
+/**
+ * Active module: accent background and the amber `highlight` icon, as the sidebar's active entry
+ * (the sidebar's own tokens are dark in both themes, so the bar uses their page-surface pair).
+ */
+const activeClass = "bg-accent text-accent-foreground [&_svg]:text-highlight"
 
 function BottomNavView({ activeModule }: { activeModule?: string }) {
   const { setOpenMobile, openMobile } = useSidebar()
