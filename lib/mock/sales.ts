@@ -17,7 +17,7 @@ export type LostReason = "budget" | "features" | "competitor" | "notResponding" 
 
 export type Option<K extends string = string> = { key: K; label: string }
 
-/** Funnel order. The stage "Closing" of the source is shown as "Deal" (see docs/naming.md). */
+/** Funnel order; the last won stage is called "Deal" (see docs/naming.md). */
 export const LEAD_STATUSES: Option<LeadStatus>[] = [
   { key: "new", label: "New" },
   { key: "qualified", label: "Qualified" },
