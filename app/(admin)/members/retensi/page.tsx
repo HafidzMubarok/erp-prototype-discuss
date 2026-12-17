@@ -1,9 +1,6 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
-import { routeMetadata } from "@/lib/nav"
+import { redirect } from "next/navigation"
 
-// Placeholder: task P-2 replaces this file with the real screen.
-export const metadata = routeMetadata("/members/retensi")
-
+// Retensi opens on its first tab, like the source.
 export default function Page() {
-  return <ComingSoon route="/members/retensi" />
+  redirect("/members/retensi/active")
 }
