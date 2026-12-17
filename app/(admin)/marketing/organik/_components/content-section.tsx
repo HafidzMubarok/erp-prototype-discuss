@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react"
 import { RiAddLine, RiCalendarLine, RiDeleteBinLine, RiEditLine, RiExternalLinkLine, RiListUnordered, RiSearchLine } from "@remixicon/react"
 
-import { CalendarChip, CALENDAR_TODAY, MonthCalendar } from "@/components/calendar/month-calendar"
+import { CalendarChip, CALENDAR_TODAY, MonthCalendar, type CalendarView } from "@/components/calendar/month-calendar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -357,6 +357,9 @@ function ContentCalendar({
   onMove: (id: string, day: string) => void
 }) {
   const [selectedDay, setSelectedDay] = useState<string | null>(CALENDAR_TODAY)
+  // The week row needs the full card width for readable titles, so the day panel moves under it.
+  const [calendarView, setCalendarView] = useState<CalendarView>("week")
+  const week = calendarView === "week"
 
   const byDay = useMemo(() => {
     const map = new Map<string, ContentItem[]>()
@@ -370,11 +373,12 @@ function ContentCalendar({
   const selected = selectedDay ? (byDay.get(selectedDay) ?? []) : []
 
   return (
-    <div className="flex flex-col items-start gap-6 lg:flex-row">
+    <div className={cn("flex flex-col items-start gap-6", !week && "lg:flex-row")}>
       <div className="w-full min-w-0 flex-1">
         <MonthCalendar
           viewSwitch
           initialView="week"
+          onViewChange={setCalendarView}
           // Navigating drops the selection unless the new anchor is the selected day (a view switch recentres on it).
           onDateChange={(next) => setSelectedDay((current) => (current === next ? current : null))}
           eventsByDay={byDay}
@@ -404,7 +408,7 @@ function ContentCalendar({
         />
         {unscheduled > 0 && <p className="mt-2 text-xs text-muted-foreground">{unscheduled} konten belum dijadwalkan, lihat di daftar.</p>}
       </div>
-      <div className="w-full shrink-0 rounded-lg border bg-card p-3 lg:w-80">
+      <div className={cn("w-full shrink-0 rounded-lg border bg-card p-3", !week && "lg:w-80")}>
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="text-sm font-semibold">{selectedDay ? formatDate(selectedDay) : "Pilih hari"}</h3>

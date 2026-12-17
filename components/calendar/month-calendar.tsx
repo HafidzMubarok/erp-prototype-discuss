@@ -35,6 +35,8 @@ export type MonthCalendarProps<T extends { id: string }> = {
   viewSwitch?: boolean
   /** View shown first: the month grid (default) or the week row. */
   initialView?: CalendarView
+  /** Called when the "Bulan / Minggu" switch changes the view, e.g. to give the week row more width. */
+  onViewChange?: (view: CalendarView) => void
   /** Shown day (any day of the month or week), controlled. Leave out to let the calendar keep it, starting at today. */
   date?: string
   /** Called on prev / next / "Hari ini" with the new anchor day and range. Needed with `date`. */
@@ -76,7 +78,7 @@ export function CalendarChip({ children, className, wrap = false }: { children: 
     <span
       className={cn(
         "block rounded border-l-2 border-l-foreground/40 bg-muted px-1 py-0.5 text-[11px] leading-tight text-foreground",
-        wrap ? "break-words" : "truncate",
+        wrap ? "hyphens-auto [overflow-wrap:break-word]" : "truncate",
         className,
       )}
     >
@@ -100,6 +102,7 @@ export function MonthCalendar<T extends { id: string }>({
   eventTitle,
   viewSwitch = false,
   initialView = "month",
+  onViewChange,
   date,
   onDateChange,
   toolbar = true,
@@ -202,7 +205,7 @@ export function MonthCalendar<T extends { id: string }>({
     )
 
   return (
-    <div className="flex flex-col gap-3">
+    <div lang="id" className="flex flex-col gap-3">
       {toolbar && (
         <CalendarToolbar
           title={range.title}
@@ -216,6 +219,7 @@ export function MonthCalendar<T extends { id: string }>({
           onViewChange={(next) => {
             // Keep the selected day in view when switching, as the source does.
             setView(next)
+            onViewChange?.(next)
             if (selectedDay && !calendarRange(anchor, next).cells.some((c) => c.day === selectedDay && c.inMonth)) {
               if (date === undefined) setInnerDate(selectedDay)
               onDateChange?.(selectedDay, calendarRange(selectedDay, next))
