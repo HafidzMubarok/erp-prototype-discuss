@@ -105,7 +105,18 @@ mock IDs) so the links land on the right content without anyone editing the shar
 
 ## Layout rules
 
-- Every screen works at 360 px and 1280 px, light and dark. Below 768 px the sidebar is a sheet.
+- Every screen works at 360 px and 1280 px, light and dark.
+- Shell breakpoint **1024 px** (`SHELL_BREAKPOINT`, `hooks/use-shell-mobile.ts`). From 1024 px: the sidebar is fixed on
+  the left and there is no bottom navigation. Below 1024 px: the sidebar is a sheet (opened by the header trigger or the
+  bottom nav's Menu button) and the **bottom navigation** (`components/layout/bottom-nav.tsx`) is fixed to the bottom
+  with the core modules: Dashboard, Sales (`/sales`), CRM (`/members`), Keuangan (`/keuangan/billing`) and Menu. Its
+  active slot is the module of the current page (`activeNavModule` in `lib/nav.ts`, same longest-match rule as the
+  sidebar); pages of other modules (Marketing, Operasional, Pengaturan, pages outside the menu) light up none.
+- Screens leave room for the bottom navigation. The shell already pads the content area by `--bottom-nav-offset` (bar
+  height plus the safe-area inset; `0px` from 1024 px). Anything a screen fixes to the bottom of the viewport (toasts,
+  sticky action bars) is offset by the same variable, e.g. `bottom-[calc(var(--bottom-nav-offset,0px)+1rem)]`.
+- Screens keep `useIsMobile` (`hooks/use-mobile.ts`, 768 px) and the `md:` breakpoint for their own layouts; only the
+  shell uses 1024 px.
 - Tables on mobile: scroll horizontally inside their card, or switch to a card list; the page itself never scrolls
   sideways.
 

@@ -260,3 +260,27 @@ export function breadcrumbFor(pathname: string): Crumb[] {
   }
   return crumbs
 }
+
+/** Top-level menu items: plain entries (Dashboard, Tiket, ...) and groups (Sales, CRM, ...). */
+const topLevelItems = navSections.flat()
+
+/**
+ * The top-level menu item (module) a pathname belongs to, e.g. `/members/trial/arsip` → Sales,
+ * `/members/detail` → CRM, `/keuangan/billing/calendar` → Keuangan. Uses the same longest-match
+ * rule as the sidebar highlight. A group page without its own menu entry (e.g. `/keuangan`) falls
+ * back to the group whose entries live under it. Pages outside the menu return undefined.
+ */
+export function activeNavModule(pathname: string): NavItem | undefined {
+  const href = activeNavHref(pathname)
+  if (href) {
+    return topLevelItems.find((item) => item.href === href || item.children?.some((c) => c.href === href))
+  }
+  return topLevelItems.find((item) => item.children?.some((c) => c.href && isPrefix(pathname, c.href)))
+}
+
+/** Top-level menu item by title, e.g. `navModule("CRM")`. Throws on a typo at build time. */
+export function navModule(title: string): NavItem {
+  const item = topLevelItems.find((i) => i.title === title)
+  if (!item) throw new Error(`Unknown menu module: ${title}`)
+  return item
+}

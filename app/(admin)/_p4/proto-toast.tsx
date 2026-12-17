@@ -34,7 +34,7 @@ export function ProtoToaster() {
   }, [])
 
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-[100] flex flex-col items-center gap-2 px-4">
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--bottom-nav-offset,0px)+1rem)] z-[100] flex flex-col items-center gap-2 px-4">
       {items.map((item) => (
         <div
           key={item.id}
