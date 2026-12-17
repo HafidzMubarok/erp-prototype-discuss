@@ -1,9 +1,8 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
 import { routeMetadata } from "@/lib/nav"
+import { TicketList } from "./_components/ticket-list"
 
-// Placeholder: task P-4 replaces this file with the real screen.
 export const metadata = routeMetadata("/tickets")
 
 export default function Page() {
-  return <ComingSoon route="/tickets" />
+  return <TicketList />
 }

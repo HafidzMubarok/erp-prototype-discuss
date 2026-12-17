@@ -1,9 +1,8 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
 import { routeMetadata } from "@/lib/nav"
+import { ShopIntegrationsScreen } from "./_components/shop-integrations-screen"
 
-// Placeholder: task P-4 replaces this file with the real screen.
 export const metadata = routeMetadata("/members/shop-integrations")
 
 export default function Page() {
-  return <ComingSoon route="/members/shop-integrations" />
+  return <ShopIntegrationsScreen />
 }
